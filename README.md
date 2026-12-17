@@ -32,4 +32,4 @@ This branch is preparation only. It does not contain a flashable image and must 
 
 See [docs/stock-image-analysis.md](docs/stock-image-analysis.md) for evidence and the remaining checks.
 
-**No OrangeFox build has been run. No partition has been modified.**
+**No OrangeFox build has been run. No recovery image exists. No partition has been modified.**
