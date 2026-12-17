@@ -90,6 +90,12 @@ No flash or partition-write workflow is included in this repository at this stag
 - No workflow that claims to build a working recovery before the target layout is known.
 - No partition flashing instructions.
 
+## 11. User-selected target direction: vendor_boot-as-recovery
+
+The project owner has explicitly selected `vendor_boot` as the intended OrangeFox destination. The intended OrangeFox path is therefore vendor_boot-as-recovery, not writing a recovery image into the logical `vendor` partition. This is a target preference, not proof of bootloader compatibility. See [vendor-boot-target-assessment.md](vendor-boot-target-assessment.md) for Android header-v4 behavior, OrangeFox's experimental warning, and the remaining validation gates.
+
+The device-specific vendor ramdisk table and bootloader recovery selection behavior remain unverified. Do not mark the device tree build-ready or publish an installable image until those checks are complete.
+
 ## Current status
 
 **Research and planning only. No OrangeFox compilation has been run. No recovery image exists. No device partition has been modified.**
