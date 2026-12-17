@@ -154,3 +154,34 @@ A/B files were compared after extraction:
 - The main fstab and `modules.load.recovery` text files are identical across the two slots.
 
 **Do not combine a kernel from one slot with vendor modules from the other slot.** Use a matched set (`boot_a + vendor_boot_a + dtbo_a` or `boot_b + vendor_boot_b + dtbo_b`) after confirming the currently active slot. The running OS query below provides that confirmation.
+
+
+## Live read-only checks supplied by the owner (2026-12-17)
+
+The running Android shell returned:
+
+- `ro.boot.slot_suffix=_a` — slot A is active.
+- `ro.boot.hardware=ums9230_1h10` — agrees with the vendor build flavor.
+- `ro.boot.dtbo_idx=1` — IMPORTANT: this does not match the earlier interpretation of the DTBO entry whose embedded `bootargs_ext` contains `androidboot.dtbo_idx=0`. Re-check the DTBO table's zero-based entry indexing and the exact overlay selected by the bootloader before declaring a panel/touch overlay match.
+- `ro.product.device=ADVAN_SKETSA3` — agrees with the extracted vendor properties.
+- `/proc/cmdline` was not readable from the unprivileged shell (Permission denied); no conclusion should be drawn from its absence.
+
+The live UFS `/dev/block/by-name` symlinks confirm the GPT naming and partition locations. Key entries:
+
+| Name | Block device |
+|---|---|
+| `boot_a` | `/dev/block/sda36` |
+| `boot_b` | `/dev/block/sda37` |
+| `vendor_boot_a` | `/dev/block/sda38` |
+| `vendor_boot_b` | `/dev/block/sda39` |
+| `init_boot_a` | `/dev/block/sda40` |
+| `init_boot_b` | `/dev/block/sda41` |
+| `dtb_a` | `/dev/block/sda42` |
+| `dtb_b` | `/dev/block/sda43` |
+| `dtbo_a` | `/dev/block/sda44` |
+| `dtbo_b` | `/dev/block/sda45` |
+| `super` | `/dev/block/sda46` |
+| `userdata` | `/dev/block/sda69` |
+| `vbmeta_a/b` | `/dev/block/sda49`, `/dev/block/sda50` |
+
+This confirms UFS by-name paths and active slot A. It does not by itself validate a recovery fstab or the exact DTBO overlay selected. The live `dtbo_idx=1` discrepancy must be resolved against the raw DTBO headers/bootloader convention before using any overlay-specific panel or touch data.
