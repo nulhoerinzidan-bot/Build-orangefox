@@ -11,7 +11,10 @@ Terminology matters:
 
 ## Evidence available for this tablet
 
-- Stock `vendor_boot_a` and `vendor_boot_b` images were identified as Android vendor boot header version 4.
+- Stock `vendor_boot_a` and `vendor_boot_b` images were identified as Android vendor boot header version 4, page size 4096, header size 2128, and DTB size 122,294 bytes.
+- The uploaded ZIP was reopened and parsed directly. `vendor_boot_a` SHA-256: `4e197cd23d98914ebe2952e36216e55fb9ae0062ae3c0b62302a21e0cb9cdf6d`; `vendor_boot_b` SHA-256: `803906386a75618ecb92dfb9c4514040df68f3f5368bc5b432dbe880df126ee3`.
+- Both images declare exactly one vendor ramdisk table entry (entry size 108 bytes; table size 108 bytes). Entry 0 has `ramdisk_size` equal to the full vendor ramdisk size, `ramdisk_offset=0`, `ramdisk_type=1` (`VENDOR_RAMDISK_TYPE_PLATFORM`), empty name, and all-zero board ID fields.
+- **Neither supplied slot contains a `VENDOR_RAMDISK_TYPE_RECOVERY` (type 2) entry.** This is a confirmed property of these two image files, not an inference from the device model.
 - The supplied partition map has no dedicated `recovery`, `recovery_a`, or `recovery_b` partition.
 - The device is A/B, with slot `_a` active at the last read-only check.
 - The vendor boot image contains stock vendor ramdisk content and a vendor ramdisk table.
@@ -36,10 +39,10 @@ Accordingly:
 
 ## Remaining validation gates
 
-1. Inspect the complete vendor ramdisk table from both slots, including each entry's type, name, board ID, and offset/size.
-2. Establish whether the bootloader has a recovery boot mode that selects a RECOVERY-type vendor ramdisk fragment, or whether the stock firmware uses a different recovery arrangement.
+1. Identify the stock recovery boot path from the stock `boot_a` ramdisk and available boot metadata; the vendor_boot table itself has no RECOVERY fragment.
+2. Establish whether the bootloader has a recovery boot mode that selects a RECOVERY-type vendor ramdisk fragment if one is introduced, or whether stock recovery is supplied by another component.
 3. Reconcile the live `ro.boot.dtbo_idx=1` value with the earlier DTBO metadata interpretation before relying on panel or touch overlay assumptions.
-4. Determine which stock ramdisk fragments and modules must remain present alongside the OrangeFox recovery ramdisk.
+4. Determine which stock PLATFORM ramdisk resources and modules must remain available alongside any OrangeFox recovery ramdisk.
 5. Verify the correct OrangeFox source branch and build integration against the actual boot image layout.
 6. Only then create the device-specific build files and run a controlled compile plus static image inspection.
 
@@ -53,7 +56,7 @@ Accordingly:
 ## Status
 
 **Selected target direction: vendor_boot-as-recovery.**
-**Compatibility: not yet proven.**
+**Compatibility: not yet proven.** The uploaded stock vendor_boot images have only one PLATFORM ramdisk entry and no RECOVERY entry.
 **Build-ready device tree: not yet available.**
 **Compiled OrangeFox image: not yet produced.**
 **No device partition has been modified.**
