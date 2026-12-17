@@ -140,3 +140,17 @@ These results are needed to finalize slot-aware paths and the recovery fstab. Th
 ## Current status
 
 This branch records the stock-image research only. It does **not** yet contain a complete device tree, an OrangeFox manifest/workflow, a compiled recovery image, or flashable files. The stock image archive and extracted vendor modules have deliberately not been committed to this public repository.
+
+
+## Slot A/B are not interchangeable
+
+A/B files were compared after extraction:
+
+- `prop.default` in slot A reports build display ID `ADVAN_1013_T1029P_V1.0_20251230` (2025-12-30).
+- `prop.default` in slot B reports `ADVAN_1013_T1029P_V1.0_20250701` (2025-07-01).
+- Both slots report the same Android version, build fingerprint family, kernel version (5.4.210), and identical embedded kernel config.
+- The kernel binary bytes differ substantially between `boot_a` and `boot_b`.
+- The 145 vendor kernel modules in the two vendor ramdisks differ in binary content, including `elan_ekth5512c.ko`, even though the recovery module load list and module metadata format are consistent.
+- The main fstab and `modules.load.recovery` text files are identical across the two slots.
+
+**Do not combine a kernel from one slot with vendor modules from the other slot.** Use a matched set (`boot_a + vendor_boot_a + dtbo_a` or `boot_b + vendor_boot_b + dtbo_b`) after confirming the currently active slot. The running OS query below provides that confirmation.
