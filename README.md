@@ -27,9 +27,9 @@ This branch is preparation only. It does not contain a flashable image and must 
 1. The supplied stock kernel enforces module signatures (`CONFIG_MODULE_SIG_FORCE=y`). Preserve the stock kernel and its matching signed vendor modules for the first recovery bring-up; do not substitute a separately compiled kernel yet.
 2. The stock vendor ramdisk contains the ELAN driver and a recovery module load list. The module has `vermagic=5.4.210 ... aarch64`.
 3. The OEM `recovery.fstab` has generic eMMC boot0/boot1 references. The tablet dump was identified as UFS, so that fstab must not be copied blindly.
-4. The exact active slot, live boot properties, and device's current `/dev/block/by-name` names still need a read-only check before finalizing the recovery fstab.
+4. Live checks confirm slot `_a`, UFS storage, and the current `/dev/block/by-name` map. These are not enough to finalize the recovery fstab or recovery target.
 5. The stock images are not copied into this public repository. They contain vendor binaries; supply them to the build runner privately or use a local extraction step.
 
-See [docs/stock-image-analysis.md](docs/stock-image-analysis.md) for evidence and the remaining checks.
+See [docs/stock-image-analysis.md](docs/stock-image-analysis.md) for stock evidence and [docs/bringup-plan.md](docs/bringup-plan.md) for OrangeFox target constraints, upstream guidance, and the remaining engineering gates. The recovery target is deliberately undecided: the absence of a dedicated recovery partition does not prove that vendor_boot-as-recovery is correct.
 
 **No OrangeFox build has been run. No recovery image exists. No partition has been modified.**
