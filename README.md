@@ -1,6 +1,6 @@
 # OrangeFox bring-up — ADVAN Sketsa 3
 
-**Status: stock-image analysis complete; recovery build not yet started.**
+**Status: stock-image analysis complete; vendor_boot target selected for investigation; recovery build not yet started.**
 This branch is preparation only. It does not contain a flashable image and must not be treated as a build-ready device tree.
 
 ## Target identity verified from the supplied stock images
@@ -27,9 +27,9 @@ This branch is preparation only. It does not contain a flashable image and must 
 1. The supplied stock kernel enforces module signatures (`CONFIG_MODULE_SIG_FORCE=y`). Preserve the stock kernel and its matching signed vendor modules for the first recovery bring-up; do not substitute a separately compiled kernel yet.
 2. The stock vendor ramdisk contains the ELAN driver and a recovery module load list. The module has `vermagic=5.4.210 ... aarch64`.
 3. The OEM `recovery.fstab` has generic eMMC boot0/boot1 references. The tablet dump was identified as UFS, so that fstab must not be copied blindly.
-4. Live checks confirm slot `_a`, UFS storage, and the current `/dev/block/by-name` map. These are not enough to finalize the recovery fstab or recovery target.
+4. Live checks confirm slot `_a`, UFS storage, and the current `/dev/block/by-name` map. These are not enough to finalize the recovery fstab or prove vendor_boot-as-recovery compatibility.
 5. The stock images are not copied into this public repository. They contain vendor binaries; supply them to the build runner privately or use a local extraction step.
 
-See [docs/stock-image-analysis.md](docs/stock-image-analysis.md) for stock evidence and [docs/bringup-plan.md](docs/bringup-plan.md) for OrangeFox target constraints, upstream guidance, and the remaining engineering gates. The recovery target is deliberately undecided: the absence of a dedicated recovery partition does not prove that vendor_boot-as-recovery is correct.
+See [docs/stock-image-analysis.md](docs/stock-image-analysis.md) for stock evidence and [docs/bringup-plan.md](docs/bringup-plan.md) for OrangeFox target constraints, upstream guidance, and the remaining engineering gates. The requested target direction is `vendor_boot` (OrangeFox vendor_boot-as-recovery), not the logical `vendor` partition. This direction is recorded, but compatibility is not yet proven. See [docs/vendor-boot-target-assessment.md](docs/vendor-boot-target-assessment.md) for the remaining validation gates and upstream warnings.
 
 **No OrangeFox build has been run. No recovery image exists. No partition has been modified.**
