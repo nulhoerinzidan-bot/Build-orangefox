@@ -93,3 +93,29 @@ No flash or partition-write workflow is included in this repository at this stag
 ## Current status
 
 **Research and planning only. No OrangeFox compilation has been run. No recovery image exists. No device partition has been modified.**
+
+
+## 9. Public reference-tree search
+
+A search for an exact public `ADVAN_SKETSA3` recovery/device tree did not surface a matching tree. This is not proof that none exists; it means no exact source was verified during this pass.
+
+Some public UMS9230 trees surfaced, including devices using a different board variant or different kernel/Android generation. They are **reference material only**. Do not copy their partition maps, fstab, panel, touchscreen, kernel, or BoardConfig values into this device tree.
+
+For example, a public Tecno KG5n tree contains UMS9230-related configuration, but the device is not the Advan Sketsa 3. A public Nubia Z2577 tree also differs in board and kernel generation. Similar SoC names do not make device trees interchangeable.
+
+A public device-information listing independently associates ADVAN_SKETSA3 with model 1013, Android 13, kernel 5.4.210, and UMS9230_1H10. This is corroborative only; stock images and live device properties remain the primary evidence:
+- https://www.specdeviceinfo.com/devices/advan/1013-97792/
+- https://github.com/RadGoodNow/android_device_tecno_KG5n
+- https://github.com/XTENSEI/android_device_nubia_Z2577
+
+## 10. Next engineering gates
+
+The next real progress depends on obtaining reliable answers to these items from the stock artifacts—not on guessing a generic template:
+
+1. Identify the exact boot-time recovery arrangement (boot ramdisk vs vendor_boot recovery ramdisk) from the stock ramdisk layout and device boot flow.
+2. Resolve the `ro.boot.dtbo_idx=1` versus DTBO `bootargs_ext` index discrepancy.
+3. Determine which stock slot-A kernel/module set is intended for recovery and whether the recovery ramdisk can use the shipped signed modules as-is.
+4. Derive a recovery fstab from the actual UFS partition names and the real logical partition metadata.
+5. Only after those gates, create and test the device makefiles and a pinned OrangeFox build configuration.
+
+Until then, a generated `BoardConfig.mk` or workflow would encode unverified assumptions and could misleadingly look build-ready.
