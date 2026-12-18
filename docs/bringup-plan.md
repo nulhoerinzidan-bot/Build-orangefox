@@ -51,6 +51,12 @@ Do not create a CI job that silently picks a moving branch. Pin the manifest bra
 - For an initial recovery bring-up, the kernel/module pairing and signature behavior must be understood before deciding what is bundled or loaded.
 - A module's matching `vermagic` alone does not prove that the running kernel will accept it when forced signature verification is enabled.
 
+## 5. DTB discovery versus Android device-tree source work
+
+The stock base DTB is embedded in vendor_boot, so a separate DTB partition image is not mandatory for hardware-tree inspection. The builder extracts the vendor_boot DTB and can decompile it to DTS. A standalone DTB partition dump is an optional additional input, not a required upload.
+
+A DTB/DTS describes hardware nodes and properties; it does not contain the complete Android build integration. A build-ready Android device tree source still needs the makefiles, BoardConfig, fstab, recovery configuration, and other device-specific files below.
+
 ## 5. Device-tree work still required
 
 A build-ready device tree needs, at minimum:
