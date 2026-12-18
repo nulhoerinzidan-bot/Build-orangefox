@@ -18,37 +18,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check whether GitHub Pages is enabled
-        id: pages-status
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh api "repos/${GITHUB_REPOSITORY}/pages" >/dev/null 2>&1; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-            echo "GitHub Pages is enabled."
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::GitHub Pages is not enabled yet. Open Settings > Pages and select GitHub Actions; deployment will run automatically on a later push."
-          fi
-
       - name: Checkout
-        if: steps.pages-status.outputs.enabled == 'true'
         uses: actions/checkout@v4
 
-      - name: Configure Pages
-        if: steps.pages-status.outputs.enabled == 'true'
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload site artifact
-        if: steps.pages-status.outputs.enabled == 'true'
+      - name: Upload static site artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
-        if: steps.pages-status.outputs.enabled == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
