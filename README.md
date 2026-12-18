@@ -40,4 +40,4 @@ No partition flashing or installation workflow is included. Any compiled output 
 
 ## Enable the web page once
 
-To publish the landing page, open **Settings → Pages** in this repository and select **GitHub Actions** as the Build and deployment source. The workflow checks whether Pages is enabled and skips cleanly until that one-time setting is selected. After activation, changes to `index.html` trigger deployment automatically.
+To publish the landing page, open **Settings → Pages** in this repository and select **GitHub Actions** as the Build and deployment source. Then open **Actions → Deploy OrangeFox Builder page → Run workflow** once. The workflow checks whether Pages is enabled and skips cleanly until that one-time setting is selected. After activation, changes to `index.html` trigger deployment automatically.
