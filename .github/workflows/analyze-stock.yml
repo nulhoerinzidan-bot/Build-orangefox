@@ -1,0 +1,71 @@
+name: OrangeFox stock analysis
+
+on:
+  workflow_dispatch:
+    inputs:
+      boot_url:
+        description: "HTTPS GitHub Release/raw URL untuk boot.img"
+        required: true
+        type: string
+      vendor_boot_url:
+        description: "HTTPS GitHub Release/raw URL untuk vendor_boot.img"
+        required: true
+        type: string
+      dtb_url:
+        description: "URL partisi DTB terpisah (opsional; kosongkan jika tidak ada)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orangefox-stock-analysis
+  cancel-in-progress: false
+
+jobs:
+  analyze:
+    name: Inspect stock images and extract DTB
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Analyze boot, vendor_boot and optional DTB
+        env:
+          BOOT_URL: ${{ inputs.boot_url }}
+          VENDOR_BOOT_URL: ${{ inputs.vendor_boot_url }}
+          DTB_URL: ${{ inputs.dtb_url }}
+        run: |
+          python scripts/analyze_stock.py \
+            --boot-url "$BOOT_URL" \
+            --vendor-boot-url "$VENDOR_BOOT_URL" \
+            --dtb-url "$DTB_URL"
+
+      - name: Decompile discovered DTB files
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y device-tree-compiler
+          shopt -s nullglob
+          files=(work/analysis/*.dtb)
+          if (("${#files[@]}" == 0)); then
+            echo "No DTB found; optional DTB analysis skipped."
+          else
+            for file in "${files[@]}"; do
+              dtc -I dtb -O dts -o "${file%.dtb}.dts" "$file" || true
+            done
+          fi
+
+      - name: Upload analysis report and extracted DTB/DTS
+        uses: actions/upload-artifact@v4
+        with:
+          name: advan-sketsa3-stock-analysis
+          path: work/analysis/
+          if-no-files-found: error
+          retention-days: 14
