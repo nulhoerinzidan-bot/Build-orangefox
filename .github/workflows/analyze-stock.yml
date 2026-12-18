@@ -1,6 +1,8 @@
 name: OrangeFox stock analysis
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       boot_url:
@@ -37,11 +39,19 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Analyze boot, vendor_boot and optional DTB
+      - name: Resolve firmware assets
+        id: firmware
         env:
           BOOT_URL: ${{ inputs.boot_url }}
           VENDOR_BOOT_URL: ${{ inputs.vendor_boot_url }}
           DTB_URL: ${{ inputs.dtb_url }}
+        run: python scripts/prepare_firmware_inputs.py
+
+      - name: Analyze boot, vendor_boot and optional DTB
+        env:
+          BOOT_URL: ${{ steps.firmware.outputs.boot_url }}
+          VENDOR_BOOT_URL: ${{ steps.firmware.outputs.vendor_boot_url }}
+          DTB_URL: ${{ steps.firmware.outputs.dtb_url }}
         run: |
           python scripts/analyze_stock.py \
             --boot-url "$BOOT_URL" \
