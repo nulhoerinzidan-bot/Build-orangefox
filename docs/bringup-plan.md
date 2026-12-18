@@ -1,0 +1,127 @@
+# OrangeFox bring-up plan — ADVAN Sketsa 3
+
+This document separates confirmed device facts from build decisions that still require proof. It is intentionally a preparation plan, not a flash guide.
+
+## 1. Confirmed target
+
+| Item | Current evidence |
+|---|---|
+| Product / model | ADVAN_SKETSA3 / 1013 |
+| Board | `ums9230_1h10` |
+| SoC / ABI | Unisoc UMS9230 / ARM64 |
+| Android | 13 (API 33) |
+| Active slot at last read-only check | `_a` |
+| Storage | UFS |
+| Kernel | Linux 5.4.210 |
+| Boot image format | Android boot header v4 |
+| Vendor boot format | Vendor boot header v4 |
+| Dynamic partitions | `super` exists; first-stage fstab uses logical partitions |
+| Display candidate | 800x1280, density 210 |
+| Touch candidate | ELAN `elan,ektf`; stock module `elan_ekth5512c.ko` |
+
+Source evidence is recorded in [stock-image-analysis.md](stock-image-analysis.md). Live properties and by-name links were supplied by the device owner on 2026-12-17.
+
+## 2. Important correction: recovery target is not decided
+
+The absence of a dedicated `recovery` partition is confirmed in the supplied partition map. That fact alone does **not** prove that this device should be built as vendor_boot-as-recovery.
+
+The OrangeFox developer documentation currently describes `FOX_VENDOR_BOOT_RECOVERY` as experimental, warns of bootloop/brick risk, and says vendor_boot-as-recovery should not be selected casually. It also describes ordinary A/B devices without a separate recovery partition as a boot-image build path, while vendor_boot-as-recovery uses a distinct experimental path.
+
+References:
+- OrangeFox build guide: https://wiki.orangefox.tech/dev/building
+- OrangeFox build variables: https://wiki.orangefox.tech/dev/build_vars
+
+For this device, the final target must remain **UNDECIDED** until the stock boot flow and vendor_boot ramdisk fragment layout are positively identified. Do not set `FOX_VENDOR_BOOT_RECOVERY=1` merely because vendor_boot exists or has header v4.
+
+## 3. OrangeFox branch choice
+
+Initial investigation should use the OrangeFox 12.1 manifest family as the conservative starting point for an Android 13-era device. This is a planning choice, not proof of compatibility. The OrangeFox wiki explicitly cautions against using its 14.x branch unless the device requires it and notes substantial build-space requirements.
+
+Official build overview: https://wiki.orangefox.tech/dev/building
+
+Do not create a CI job that silently picks a moving branch. Pin the manifest branch and record the sync revision when the build configuration is eventually approved.
+
+## 4. Stock kernel and module constraints
+
+- The stock kernel reports Linux 5.4.210 ARM64.
+- Embedded kernel config includes `CONFIG_MODULE_SIG_FORCE=y`.
+- Slot A and slot B kernel images differ.
+- The vendor modules differ between slots, including the ELAN touchscreen module.
+- Therefore, never mix a kernel from one slot with vendor modules from the other.
+- For an initial recovery bring-up, the kernel/module pairing and signature behavior must be understood before deciding what is bundled or loaded.
+- A module's matching `vermagic` alone does not prove that the running kernel will accept it when forced signature verification is enabled.
+
+## 5. Device-tree work still required
+
+A build-ready device tree needs, at minimum:
+
+1. A correct product makefile and `AndroidProducts.mk`.
+2. `BoardConfig.mk` with the verified architecture, boot header details, image layout, and correct recovery target.
+3. Recovery fstab based on the actual UFS by-name paths and logical-partition layout—not the OEM eMMC boot0/boot1 entries.
+4. Verified display, input, USB/ADB, storage, crypto/decryption, and reboot behavior.
+5. A plan for the stock kernel and signed vendor modules that matches the chosen recovery packaging model.
+6. A pinned OrangeFox manifest and a reproducible build environment.
+7. Build logs and static checks before any device-side test.
+
+None of these should be filled with guessed values. In particular, the exact DTBO overlay selection is unresolved: live `ro.boot.dtbo_idx=1`, while the earlier table interpretation associated the matching board entry with an embedded `androidboot.dtbo_idx=0`. Recheck the raw DTBO headers and bootloader index convention before finalizing display or touchscreen claims.
+
+## 6. Slot policy
+
+The last live read-only result reported `ro.boot.slot_suffix=_a`. The supplied stock analysis found substantial binary differences between slots. Treat the slot-A stock images as one matched set and slot-B images as a separate matched set. Recheck the active slot before any future image extraction or debugging.
+
+## 7. Build pipeline acceptance criteria
+
+A build pipeline should not publish an image just because compilation exits with status zero. Before calling a build successful, verify:
+
+- The expected product/device target was selected.
+- The output image format and header are the expected format.
+- The output fits the documented target partition/ramdisk constraints.
+- Required ramdisk files, fstab, init scripts, and module metadata are present.
+- The build log has no unresolved missing dependencies or silently skipped device-specific components.
+- The output is clearly marked experimental until boot and recovery functions have been validated on the actual hardware.
+
+No flash or partition-write workflow is included in this repository at this stage.
+
+## 8. What is deliberately not included
+
+- No stock partition images or proprietary vendor binaries.
+- No guessed fstab.
+- No speculative BoardConfig.
+- No workflow that claims to build a working recovery before the target layout is known.
+- No partition flashing instructions.
+
+## 11. User-selected target direction: vendor_boot-as-recovery
+
+The project owner has explicitly selected `vendor_boot` as the intended OrangeFox destination. The intended OrangeFox path is therefore vendor_boot-as-recovery, not writing a recovery image into the logical `vendor` partition. This is a target preference, not proof of bootloader compatibility. See [vendor-boot-target-assessment.md](vendor-boot-target-assessment.md) for Android header-v4 behavior, OrangeFox's experimental warning, and the remaining validation gates.
+
+The device-specific vendor ramdisk table and bootloader recovery selection behavior remain unverified. Do not mark the device tree build-ready or publish an installable image until those checks are complete.
+
+## Current status
+
+**Research and planning only. No OrangeFox compilation has been run. No recovery image exists. No device partition has been modified.**
+
+
+## 9. Public reference-tree search
+
+A search for an exact public `ADVAN_SKETSA3` recovery/device tree did not surface a matching tree. This is not proof that none exists; it means no exact source was verified during this pass.
+
+Some public UMS9230 trees surfaced, including devices using a different board variant or different kernel/Android generation. They are **reference material only**. Do not copy their partition maps, fstab, panel, touchscreen, kernel, or BoardConfig values into this device tree.
+
+For example, a public Tecno KG5n tree contains UMS9230-related configuration, but the device is not the Advan Sketsa 3. A public Nubia Z2577 tree also differs in board and kernel generation. Similar SoC names do not make device trees interchangeable.
+
+A public device-information listing independently associates ADVAN_SKETSA3 with model 1013, Android 13, kernel 5.4.210, and UMS9230_1H10. This is corroborative only; stock images and live device properties remain the primary evidence:
+- https://www.specdeviceinfo.com/devices/advan/1013-97792/
+- https://github.com/RadGoodNow/android_device_tecno_KG5n
+- https://github.com/XTENSEI/android_device_nubia_Z2577
+
+## 10. Next engineering gates
+
+The next real progress depends on obtaining reliable answers to these items from the stock artifacts—not on guessing a generic template:
+
+1. Identify the exact boot-time recovery arrangement (boot ramdisk vs vendor_boot recovery ramdisk) from the stock ramdisk layout and device boot flow.
+2. Resolve the `ro.boot.dtbo_idx=1` versus DTBO `bootargs_ext` index discrepancy.
+3. Determine which stock slot-A kernel/module set is intended for recovery and whether the recovery ramdisk can use the shipped signed modules as-is.
+4. Derive a recovery fstab from the actual UFS partition names and the real logical partition metadata.
+5. Only after those gates, create and test the device makefiles and a pinned OrangeFox build configuration.
+
+Until then, a generated `BoardConfig.mk` or workflow would encode unverified assumptions and could misleadingly look build-ready.
