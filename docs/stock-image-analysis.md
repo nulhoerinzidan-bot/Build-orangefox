@@ -1,0 +1,187 @@
+# ADVAN Sketsa 3 — stock image analysis
+
+Source examined: user-supplied `img-advan.zip` (11 partition images, 387,973,120 bytes uncompressed). All observations below are from those images unless identified as a build-time inference.
+
+## Device identity
+
+The extracted vendor ramdisk `prop.default` identifies:
+
+- `ro.product.system.device=ADVAN_SKETSA3`
+- `ro.product.system.model=1013`
+- `ro.product.system.manufacturer=ADVAN`
+- `ro.build.display.id=ADVAN_1013_T1029P_V1.0_20251230`
+- `ro.build.flavor=ums9230_1h10_Natv-user`
+- Android 13 / SDK 33
+- Security patch `2025-05-05`
+- `ro.sf.lcd_density=210`
+
+The base DTB reports `model = "Spreadtrum UMS9230 1H10 SoC"`, `compatible = "sprd,ums9230"`, and `cpuinfo_hardware = "Unisoc ums9230"`.
+
+## Boot image structures
+
+| Image | Verified structure | Important values |
+|---|---|---|
+| `boot_a` | Android boot v4 | 64 MiB; kernel 38,240,768 bytes; ramdisk 1,471,615 bytes; header size 0x630 |
+| `boot_b` | Android boot v4 | 64 MiB; kernel 38,240,768 bytes; ramdisk 1,471,617 bytes; header size 0x630 |
+| `vendor_boot_a` | Vendor boot v4 | 100 MiB; page size 4096; header size 2128; vendor ramdisk 22,753,845 bytes; DT table 122,294 bytes |
+| `vendor_boot_b` | Vendor boot v4 | 100 MiB; same page/header/DT table sizes; vendor ramdisk 22,754,106 bytes |
+| `dtbo_a/b` | Android DT table | 8 MiB partitions; six entries each |
+| `init_boot_a/b` | zero-filled | 8 MiB each in this dump |
+| `dtb_a` | zero-filled | 8 MiB in this dump |
+
+The vendor boot header records page size 4096, ramdisk address 0x05400000, DTB address 0x01f00000, and vendor command line `console=ttyS1,115200n8 buildvariant=user`. Its DT table contains one FDT entry.
+
+The base DTB is therefore embedded in `vendor_boot`; the standalone `dtb_a` dump is not the only possible DTB source. `dtbo_a/b` are overlays, not the base DTB.
+
+## Matching DTBO entry and touchscreen
+
+The DTBO table has six entries. Entry 1 has:
+
+- Model: `Spreadtrum UMS9230 1H10 Board`
+- Compatible: `sprd,ums9230-1h10`
+- `sprd,sc-id = "ums9230 1h10 1000"`
+- `sprd,board_id = <0x1100>`
+- `bootargs_ext = "androidboot.hardware=ums9230_1h10 androidboot.dtbo_idx=0"`
+
+This agrees with the product's `ums9230_1h10_Natv` build flavor. Other entries in the same table identify 1H10-GO, 4H10-GO, 4H10, 6H10, and 7H10 variants; they should not be substituted for this board.
+
+Entry 1 adds a touchscreen node:
+
+```dts
+touchscreen_elan@10 {
+    compatible = "elan,ektf";
+    reg = <0x10>;
+    elan,rst-gpio = <0xffffffff 0x91 0x0>;
+    elan,irq-gpio = <0xffffffff 0x90 0x0>;
+    chip_type = <1>;
+};
+```
+
+The same ELAN compatible node is present in entry 1 of both `dtbo_a` and `dtbo_b`. The two slot overlays differ in some panel data, so the active slot/overlay should still be confirmed from the live OS.
+
+The corresponding display nodes in this overlay include JD9365 panel variants with timing values `hactive=800`, `vactive=1280`. Stock density is 210. The overlay also contains a dummy 720x1280 timing node; do not use that dummy node as the actual panel resolution.
+
+## Touchscreen kernel module
+
+The vendor ramdisk was decompressed and its module metadata inspected:
+
+- File: `lib/modules/elan_ekth5512c.ko`
+- ELF: AArch64 relocatable module
+- Module name: `elan_ekth5512c`
+- Description: `ELAN HID-I2C and I2C Touchscreen Driver`
+- OF alias: `of:N*T*Celan,ektf`
+- `vermagic=5.4.210 SMP preempt mod_unload modversions aarch64`
+- It appears in `lib/modules/modules.load.recovery` at line 145.
+- `modules.dep` lists the ELAN module with no direct module dependency. The I2C controller, GPIO, and pinctrl platform modules are also in the recovery module load list.
+
+This is a strong match between the DTBO touchscreen node and the module shipped in the stock recovery vendor ramdisk. It is not yet proof that a newly built recovery will load it; the matching kernel, signed module set, module paths, and load order must be preserved.
+
+## Kernel config
+
+The stock kernel contains an embedded IKCONFIG. Both boot slots yielded the same config SHA-256:
+
+`853d88227559d622b1b78c2f34627791685e3eb557fc75b2998f2b2b675eae5a`
+
+Relevant settings include:
+
+- `CONFIG_I2C=y`
+- `CONFIG_INPUT=y`
+- `CONFIG_INPUT_TOUCHSCREEN=y`
+- `CONFIG_HID_MULTITOUCH=y`
+- `CONFIG_MODULES=y`
+- `CONFIG_MODULE_SIG_FORCE=y`
+- `CONFIG_MODULE_SIG_ALL=y`
+- `CONFIG_MODULE_SIG_SHA512=y`
+
+The kernel string reports Linux 5.4.210, ARM64, Android clang based on r416183b. Because module signature enforcement is enabled, the initial recovery should retain the stock kernel and stock signed modules as a matched set. Rebuilding a kernel or replacing modules would require a compatible signing arrangement and is out of scope for the first pass.
+
+## Filesystem and recovery fstab notes
+
+The vendor ramdisk contains:
+
+- `first_stage_ramdisk/fstab.ums9230_1h10`
+- `system/etc/recovery.fstab`
+- `lib/modules/modules.load.recovery`
+- `lib/modules/modules.dep`
+- `lib/modules/modules.alias`
+
+The first-stage fstab uses logical EROFS partitions for system, system_ext, vendor, odm, product, and vendor_dlkm, plus metadata. The recovery fstab additionally describes data (F2FS with file-based encryption), cache, persist, boot, dtbo, vbmeta and other firmware partitions.
+
+Caution: the OEM recovery fstab contains `/dev/block/mmcblk0boot0` and `mmcblk0boot1` references. The user's earlier GPT output identified UFS storage, so these eMMC paths must not be carried into a new fstab without verification. Some by-name paths are useful references, but actual symlink names and slot selection should be checked on the running tablet.
+
+## Likely recovery image target
+
+The captured GPT layout has A/B boot and vendor_boot partitions but no separately listed recovery partition. Together with the vendor_boot v4 layout, this strongly suggests the recovery resources should be packaged in `vendor_boot`, leaving the stock kernel in `boot`. The final BoardConfig and build target must be aligned with the actual partition map and active slot.
+
+## Remaining read-only checks on the running tablet
+
+Run from the controller phone:
+
+```sh
+termux-adb shell '
+echo "slot=$(getprop ro.boot.slot_suffix)"
+echo "hardware=$(getprop ro.boot.hardware)"
+echo "dtbo_idx=$(getprop ro.boot.dtbo_idx)"
+echo "model=$(getprop ro.product.device)"
+echo "=== cmdline ==="
+cat /proc/cmdline
+echo "=== by-name ==="
+ls -l /dev/block/by-name
+'
+```
+
+These results are needed to finalize slot-aware paths and the recovery fstab. They are read-only.
+
+## Similar public trees: use as references only
+
+- The Nubia Z2577 tree uses UMS9230 and a vendor_boot-based recovery flow, but its hardware is a different board, Android 16, kernel 5.15, and 720x1640 display. Its device-specific fstab and touchscreen settings are not transferable.
+- The Realme C71 tree also uses UMS9230 and vendor_boot, but it identifies a different board (`ums9230_dhaka`) and must not be copied as an Advan device tree.
+
+## Current status
+
+This branch records the stock-image research only. It does **not** yet contain a complete device tree, an OrangeFox manifest/workflow, a compiled recovery image, or flashable files. The stock image archive and extracted vendor modules have deliberately not been committed to this public repository.
+
+
+## Slot A/B are not interchangeable
+
+A/B files were compared after extraction:
+
+- `prop.default` in slot A reports build display ID `ADVAN_1013_T1029P_V1.0_20251230` (2025-12-30).
+- `prop.default` in slot B reports `ADVAN_1013_T1029P_V1.0_20250701` (2025-07-01).
+- Both slots report the same Android version, build fingerprint family, kernel version (5.4.210), and identical embedded kernel config.
+- The kernel binary bytes differ substantially between `boot_a` and `boot_b`.
+- The 145 vendor kernel modules in the two vendor ramdisks differ in binary content, including `elan_ekth5512c.ko`, even though the recovery module load list and module metadata format are consistent.
+- The main fstab and `modules.load.recovery` text files are identical across the two slots.
+
+**Do not combine a kernel from one slot with vendor modules from the other slot.** Use a matched set (`boot_a + vendor_boot_a + dtbo_a` or `boot_b + vendor_boot_b + dtbo_b`) after confirming the currently active slot. The running OS query below provides that confirmation.
+
+
+## Live read-only checks supplied by the owner (2026-12-17)
+
+The running Android shell returned:
+
+- `ro.boot.slot_suffix=_a` — slot A is active.
+- `ro.boot.hardware=ums9230_1h10` — agrees with the vendor build flavor.
+- `ro.boot.dtbo_idx=1` — IMPORTANT: this does not match the earlier interpretation of the DTBO entry whose embedded `bootargs_ext` contains `androidboot.dtbo_idx=0`. Re-check the DTBO table's zero-based entry indexing and the exact overlay selected by the bootloader before declaring a panel/touch overlay match.
+- `ro.product.device=ADVAN_SKETSA3` — agrees with the extracted vendor properties.
+- `/proc/cmdline` was not readable from the unprivileged shell (Permission denied); no conclusion should be drawn from its absence.
+
+The live UFS `/dev/block/by-name` symlinks confirm the GPT naming and partition locations. Key entries:
+
+| Name | Block device |
+|---|---|
+| `boot_a` | `/dev/block/sda36` |
+| `boot_b` | `/dev/block/sda37` |
+| `vendor_boot_a` | `/dev/block/sda38` |
+| `vendor_boot_b` | `/dev/block/sda39` |
+| `init_boot_a` | `/dev/block/sda40` |
+| `init_boot_b` | `/dev/block/sda41` |
+| `dtb_a` | `/dev/block/sda42` |
+| `dtb_b` | `/dev/block/sda43` |
+| `dtbo_a` | `/dev/block/sda44` |
+| `dtbo_b` | `/dev/block/sda45` |
+| `super` | `/dev/block/sda46` |
+| `userdata` | `/dev/block/sda69` |
+| `vbmeta_a/b` | `/dev/block/sda49`, `/dev/block/sda50` |
+
+This confirms UFS by-name paths and active slot A. It does not by itself validate a recovery fstab or the exact DTBO overlay selected. The live `dtbo_idx=1` discrepancy must be resolved against the raw DTBO headers/bootloader convention before using any overlay-specific panel or touch data.
