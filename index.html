@@ -1,65 +1,37 @@
 <!doctype html>
-<html lang="id">
-<head>
+<html lang="id"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050505"><title>OrangeFox Builder</title>
+<meta name="theme-color" content="#050505"><title>OrangeFox Builder — ADVAN Sketsa 3</title>
 <style>
-:root{color-scheme:dark;--bg:#050505;--panel:#0d0d0d;--line:#292929;--muted:#888;--white:#f4f4f4}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{width:min(850px,calc(100% - 32px));margin:auto;padding:48px 0 56px}header{text-align:center;margin-bottom:38px}
-.mark{width:42px;height:42px;border:1px solid #444;border-radius:13px;display:grid;place-items:center;margin:0 auto 14px;font-weight:800;letter-spacing:-2px}
-h1{font-size:clamp(25px,5vw,34px);letter-spacing:-1.2px;margin:0}.subtitle{color:var(--muted);margin:7px 0 0;font-size:13px}
-.upload-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.slot{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;min-width:0}
-.slot-title{font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;margin-bottom:13px;color:#ddd}
-.drop{height:190px;border:1px dashed #414141;border-radius:12px;background:#090909;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;cursor:pointer}
-.drop:hover,.drop.over{border-color:#aaa;background:#111}.plus{width:35px;height:35px;border:1px solid #3c3c3c;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#ddd;margin-bottom:10px}
-.drop b{font-size:14px;font-weight:650}.drop small{color:var(--muted);font-size:12px;margin-top:5px;overflow-wrap:anywhere}.drop input{display:none}
-.file-state{font-size:11px;color:#aaa;margin-top:10px;min-height:17px;overflow-wrap:anywhere}
-.actions{display:flex;justify-content:center;gap:10px;margin:18px 0 0}button{border:1px solid #eee;border-radius:10px;padding:12px 27px;font-weight:750;font-size:13px;cursor:pointer}
-button:disabled{opacity:.35;cursor:not-allowed}.upload-btn{background:#f1f1f1;color:#080808}.make-btn,.check-btn{background:#171717;color:#eee;border-color:#444}
-.notice{color:#888;text-align:center;font-size:11px;margin:13px auto 0;max-width:600px}
-.track{margin-top:42px;border-top:1px solid #222;padding-top:25px}.track h2{font-size:15px;margin:0 0 7px}.track p{color:var(--muted);font-size:12px;margin:0 0 14px}
-.paste-row{display:flex;gap:9px}.paste-row input{flex:1;min-width:0;background:#0d0d0d;border:1px solid #303030;border-radius:10px;padding:12px 13px;color:#fff;outline:none}
-.progress-card{display:none;margin-top:14px;border:1px solid #292929;border-radius:13px;background:#0c0c0c;padding:16px}.progress-card.show{display:block}
-.progress-top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px}.percent{font-variant-numeric:tabular-nums;color:#eee;font-weight:750}
-.bar{height:7px;border-radius:99px;background:#242424;overflow:hidden;margin:13px 0 9px}.fill{height:100%;width:0;background:#eee;border-radius:99px;transition:width .3s}
-.progress-detail{color:#888;font-size:11px;overflow-wrap:anywhere}footer{text-align:center;color:#555;font-size:11px;margin-top:38px}
-@media(max-width:560px){main{padding-top:30px}.upload-grid{grid-template-columns:1fr;gap:9px}.slot{padding:10px}.slot-title{font-size:11px}.drop{height:155px;padding:8px}.drop b{font-size:12px}.drop small{font-size:10px}.actions button{flex:1;padding:12px 10px}.paste-row{flex-direction:column}.check-btn{width:100%}}
-
-.jupyter-launch{margin:22px 0 0;text-align:center}.jupyter-launch a{display:inline-block;background:#f1f1f1;color:#080808;text-decoration:none;font-weight:750;font-size:13px;padding:12px 20px;border-radius:10px}.jupyter-launch p{font-size:11px;color:#888;margin:9px 0 0}.track-link{display:inline-block;margin-top:8px;color:#eee;font-size:13px;text-decoration:underline;text-underline-offset:4px}
-</style></head>
-<body><main>
-<header><div class="mark">OF</div><h1>OrangeFox Builder</h1><p class="subtitle">ADVan firmware workspace</p></header>
-<div class="jupyter-launch"><a href="https://colab.research.google.com/github/nulhoerinzidan-bot/Build-orangefox/blob/main/notebooks/orangefox-builder-advan.ipynb" target="_blank" rel="noopener">Buka Jupyter Builder</a><p>Build dijalankan di runtime Colab/Jupyter. File yang dipilih di halaman ini perlu diunggah ulang di notebook.</p></div>
-<section class="upload-grid">
-<article class="slot"><div class="slot-title">boot</div><label class="drop" id="bootDrop"><input id="bootInput" type="file" accept=".img,.bin,application/octet-stream"><span class="plus">+</span><b>Pilih file boot</b><small id="bootName">Ketuk atau letakkan file di sini</small></label><div class="file-state" id="bootMeta">Belum ada file</div></article>
-<article class="slot"><div class="slot-title">vendor_boot</div><label class="drop" id="vendorDrop"><input id="vendorInput" type="file" accept=".img,.bin,application/octet-stream"><span class="plus">+</span><b>Pilih file vendor_boot</b><small id="vendorName">Ketuk atau letakkan file di sini</small></label><div class="file-state" id="vendorMeta">Belum ada file</div></article>
-<article class="slot"><div class="slot-title">DTB <span style="color:#888;font-weight:500;letter-spacing:0">(opsional)</span></div><label class="drop" id="dtbDrop"><input id="dtbInput" type="file" accept=".dtb,.img,.bin,application/octet-stream"><span class="plus">+</span><b>Pilih partisi DTB</b><small id="dtbName">Boleh dikosongkan jika DTB ada di vendor_boot</small></label><div class="file-state" id="dtbMeta">Opsional · belum ada file</div></article>
-</section>
-<div class="actions"><button class="upload-btn" id="uploadBtn" disabled>Upload</button><button class="make-btn" id="makeBtn" disabled>Make</button></div>
-<div class="notice" id="notice">Pilih boot dan vendor_boot. DTB terpisah opsional; notebook akan mencoba ekstrak DTB dari vendor_boot.</div>
-<section class="track"><h2>Progress Build</h2><p>Notebook mencoba mengekstrak base DTB dari vendor_boot. File partisi DTB terpisah boleh ditambahkan, tetapi tidak wajib. Log analisis dan build tampil di notebook; halaman ini tidak menampilkan angka persentase perkiraan.</p><a class="track-link" href="https://colab.research.google.com/github/nulhoerinzidan-bot/Build-orangefox/blob/main/notebooks/orangefox-builder-advan.ipynb" target="_blank" rel="noopener">Buka notebook dan lihat output build</a></section>
-<footer>ORANGEFOX BUILDER · ADVAN</footer></main>
-<script>
-const files={boot:null,vendor_boot:null,dtb:null},$=id=>document.getElementById(id),pretty=n=>n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
-function setFile(slot,file){
- if(!file)return;
- files[slot]=file;
- const p=slot==='vendor_boot'?'vendor':slot;
- $(p+'Name').textContent=file.name;
- $(p+'Meta').textContent=pretty(file.size)+' · '+file.name;
- $('uploadBtn').disabled=$('makeBtn').disabled=!(files.boot&&files.vendor_boot);
- $('notice').textContent=files.boot&&files.vendor_boot
-  ?(files.dtb?'Boot, vendor_boot, dan DTB opsional terpilih.':'Boot dan vendor_boot terpilih. DTB terpisah opsional; jika kosong, notebook membaca vendor_boot.')
-  :'Pilih boot dan vendor_boot terlebih dahulu.';
-}
-for(const [s,p] of [['boot','boot'],['vendor_boot','vendor'],['dtb','dtb']]){
- const i=$(p+'Input'),d=$(p+'Drop');
- i.addEventListener('change',e=>setFile(s,e.target.files[0]));
- d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('over')});
- d.addEventListener('dragleave',()=>d.classList.remove('over'));
- d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('over');setFile(s,e.dataTransfer.files[0])});
-}
-$('uploadBtn').onclick=()=>$('notice').textContent='Pemindahan dari halaman statis belum diaktifkan. Buka notebook dan unggah ulang boot, vendor_boot, serta DTB jika tersedia. DTB boleh dilewati.';
-$('makeBtn').onclick=()=>{ $('notice').textContent='Membuka Jupyter Builder. Unggah ulang boot dan vendor_boot; DTB terpisah boleh dikosongkan karena notebook membaca DTB dari vendor_boot.'; window.open('https://colab.research.google.com/github/nulhoerinzidan-bot/Build-orangefox/blob/main/notebooks/orangefox-builder-advan.ipynb','_blank','noopener'); };
-</script></body></html>
+:root{color-scheme:dark;--bg:#050505;--panel:#101010;--line:#292929;--muted:#929292;--fg:#f4f4f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{width:min(760px,calc(100% - 32px));margin:0 auto;padding:56px 0}
+header{text-align:center;margin-bottom:34px}.mark{width:46px;height:46px;border:1px solid #444;border-radius:14px;display:grid;place-items:center;margin:0 auto 15px;font-weight:850}
+h1{font-size:clamp(27px,6vw,38px);letter-spacing:-1.3px;margin:0}.sub{color:var(--muted);margin:8px 0 0;font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:14px 0}
+h2{font-size:15px;margin:0 0 10px}.panel p{color:#b5b5b5;font-size:13px;margin:0 0 12px}
+a.btn{display:inline-block;background:#f2f2f2;color:#080808;text-decoration:none;font-weight:800;font-size:13px;padding:12px 17px;border-radius:10px;margin:5px 7px 0 0}
+a.secondary{background:#191919;color:#eee;border:1px solid #444}
+ul{padding-left:19px;color:#b5b5b5;font-size:13px;margin:8px 0 0}li{margin:5px 0}
+.note{border-left:2px solid #777;padding:3px 0 3px 12px;color:#aaa;font-size:12px;margin-top:14px}
+footer{text-align:center;color:#555;font-size:11px;margin-top:34px}
+</style></head><body><main>
+<header><div class="mark">OF</div><h1>OrangeFox Builder</h1><p class="sub">ADVAN Sketsa 3 · GitHub Actions pipeline</p></header>
+<section class="panel">
+<h2>Analisis firmware melalui GitHub Actions</h2>
+<p>Google Colab/Jupyter tidak digunakan. Proses analisis berjalan langsung di GitHub Actions.</p>
+<a class="btn" href="https://github.com/nulhoerinzidan-bot/Build-orangefox/actions/workflows/analyze-stock.yml">Buka workflow</a>
+<a class="btn secondary" href="https://github.com/nulhoerinzidan-bot/Build-orangefox/releases">GitHub Releases</a>
+<ul>
+<li>Unggah aset <code>boot.img</code> dan <code>vendor_boot.img</code> ke GitHub Releases.</li>
+<li>Salin URL aset GitHub ke input workflow saat memilih <b>Run workflow</b>.</li>
+<li>DTB terpisah opsional. Jika kosong, workflow mencoba mengekstrak DTB dari <code>vendor_boot</code>.</li>
+<li>Laporan, DTB, dan DTS tersedia sebagai Actions Artifact.</li>
+</ul></section>
+<section class="panel">
+<h2>Status kompilasi OrangeFox</h2>
+<p>Tahap analisis stock image sudah disiapkan di Actions. Kompilasi recovery belum diaktifkan karena device tree Android khusus ADVAN Sketsa 3 belum tervalidasi dan kompatibilitas target boot belum terbukti.</p>
+<p class="note">DTB/DTS bukan pengganti device tree Android. Workflow tidak mengarang BoardConfig, fstab, atau konfigurasi perangkat yang belum terbukti. Tidak ada proses flashing perangkat.</p>
+<a class="btn secondary" href="https://github.com/nulhoerinzidan-bot/Build-orangefox/actions">Semua workflow</a>
+</section><footer>ORANGEFOX BUILDER · ADVAN · GITHUB ACTIONS</footer>
+</main></body></html>
