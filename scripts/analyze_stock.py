@@ -116,7 +116,7 @@ def main():
             frag_off=int.from_bytes(e[4:8],"little")
             typ=int.from_bytes(e[8:12],"little")
             typ_name=names.get(typ,"UNKNOWN")
-            frag_name=e[12:44].split(b"\\0",1)[0].decode("ascii","replace")
+            frag_name=e[12:44].split(bytes([0]),1)[0].decode("ascii","replace")
             if frag_off+frag_size > ramdisk:
                 raise ValueError(f"Fragment vendor ramdisk {i} berada di luar vendor_ramdisk_size")
             item={"index":i,"size":frag_size,"offset":frag_off,"type":typ,"type_name":typ_name,"name":frag_name}
