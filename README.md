@@ -1,14 +1,14 @@
 # OrangeFox Builder — ADVAN Sketsa 3
 
-This repository combines a minimal web landing page with a Jupyter-based OrangeFox build workflow adapted from **[chunix64/jupyter-orangefox-builder](https://github.com/chunix64/jupyter-orangefox-builder)**.
+Proyek ini menggunakan **GitHub Pages sebagai antarmuka** dan **GitHub Actions sebagai lingkungan otomatisasi**. Google Colab/Jupyter bukan bagian dari alur penggunaan.
 
-## Start here
+## Jalur saat ini
 
-- [Open the Advan Jupyter notebook in Google Colab](https://colab.research.google.com/github/nulhoerinzidan-bot/Build-orangefox/blob/main/notebooks/orangefox-builder-advan.ipynb)
-- [Open the notebook source](notebooks/orangefox-builder-advan.ipynb)
-- [Device bring-up notes](docs/bringup-plan.md)
-- [Stock image analysis](docs/stock-image-analysis.md)
-- [vendor_boot target assessment](docs/vendor-boot-target-assessment.md)
+1. Unggah aset firmware `boot.img` dan `vendor_boot.img` ke GitHub Releases. Jangan commit firmware stock ke source repository.
+2. Buka [workflow analisis firmware](https://github.com/nulhoerinzidan-bot/Build-orangefox/actions/workflows/analyze-stock.yml).
+3. Pilih **Run workflow**, lalu masukkan URL aset GitHub untuk boot dan vendor_boot.
+4. URL DTB terpisah bersifat opsional. Jika kosong, workflow mencoba mengekstrak base DTB dari vendor_boot.
+5. Unduh laporan, DTB, dan DTS dari Actions Artifact.
 
 ## Device facts recorded
 
@@ -18,26 +18,21 @@ This repository combines a minimal web landing page with a Jupyter-based OrangeF
 - Linux kernel 5.4.210, ARM64
 - UFS storage and A/B slots
 
-## Important build status
+## Status implementasi
 
-The selected packaging direction is **vendor_boot-as-recovery**, but compatibility is **not yet proven**. The supplied stock vendor_boot images have one PLATFORM ramdisk table entry and no RECOVERY entry. The base DTB is embedded in vendor_boot; the supplied standalone dtb_a dump is zero-filled, while dtbo_a/b contain overlays. The notebook now extracts and validates the embedded DTB automatically, and accepts a separate DTB partition dump as an optional input. A v4 header and the absence of a separate recovery partition do not, by themselves, prove bootloader support.
+- [x] GitHub Pages tidak lagi dirancang sebagai launcher Colab.
+- [x] GitHub Actions menerima URL aset firmware, memeriksa boot/vendor_boot, mengekstrak DTB embedded bila tersedia, menerima DTB terpisah secara opsional, dan menyimpan hasil sebagai artifact.
+- [ ] Kompilasi OrangeFox penuh di GitHub Actions.
+- [ ] Device tree Android ADVAN Sketsa 3 yang tervalidasi.
+- [ ] Validasi final target image dan kompatibilitas boot flow.
 
-No verified ADVAN Sketsa 3 device tree is included yet. The notebook deliberately stops before build unless a matching device tree and the vendor_boot validation gates are supplied. Similar UMS9230 devices are references only; their fstab, kernel, modules, and BoardConfig must not be copied as if they belonged to this tablet.
+**Penting:** workflow yang tersedia saat ini adalah tahap analisis stock image, bukan klaim bahwa recovery sudah berhasil dikompilasi. Belum ada device tree Android khusus Sketsa 3 yang terverifikasi siap build. DTB/DTS tidak menggantikan `BoardConfig.mk`, `device.mk`, product makefiles, fstab, dan konfigurasi recovery lainnya. Target vendor_boot-as-recovery juga belum terbukti kompatibel pada bootloader perangkat.
 
-## Build model
+## Referensi dan dokumentasi
 
-The upstream Jupyter approach is used because OrangeFox source synchronization and compilation require a large Linux build environment. Stock `boot.img` and `vendor_boot.img` may be uploaded into a temporary notebook runtime for private inspection; an additional DTB partition dump is optional. The notebook extracts the base DTB from vendor_boot when present and can decompile it to DTS for hardware analysis. A DTB/DTS is not the same as a complete Android device tree source folder, so BoardConfig.mk, device.mk, product makefiles, fstab, and other device-specific build files are still required.
+- [Device bring-up plan](docs/bringup-plan.md)
+- [Stock image analysis](docs/stock-image-analysis.md)
+- [Vendor boot target assessment](docs/vendor-boot-target-assessment.md)
+- [OrangeFox upstream builder](https://github.com/chunix64/jupyter-orangefox-builder) — referensi asal notebook saja, bukan runtime yang diperlukan.
 
-The GitHub Pages page is a launcher/status page. It does not hold a GitHub token, does not upload firmware to a public repository, and does not pretend that a static webpage can execute a multi-hour Android build.
-
-## Upstream and license
-
-The adapted notebook is based on `chunix64/jupyter-orangefox-builder`, licensed under Apache-2.0. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and `LICENSES/Apache-2.0.txt`.
-
-## Safety and release status
-
-No partition flashing or installation workflow is included. Any compiled output remains experimental until its format, ramdisk contents, fstab, kernel/module pairing, and device boot behavior have been independently checked.
-
-## Enable the web page once
-
-To publish the landing page, open **Settings → Pages** in this repository and select **GitHub Actions** as the Build and deployment source. Then open **Actions → Deploy OrangeFox Builder page → Run workflow** once. The workflow checks whether Pages is enabled and skips cleanly until that one-time setting is selected. After activation, changes to `index.html` trigger deployment automatically.
+No flashing or partition-write workflow is included.
