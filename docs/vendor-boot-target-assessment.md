@@ -31,6 +31,8 @@ Android's generic boot documentation also says that devices without a dedicated 
 
 OrangeFox exposes the build variable `FOX_VENDOR_BOOT_RECOVERY` for vendor_boot-as-recovery devices. Its current build-variable documentation explicitly labels this path experimental and warns that bootloops and device damage are possible. It also notes that some normal OrangeFox features are removed in this mode.
 
+The OrangeFox build guide currently recommends the `fox_12.1` manifest for Android 12 and newer devices, and describes `vendorbootimage` builds on that branch as highly experimental and unsupported. The build-variable reference also marks `FOX_VENDOR_BOOT_RECOVERY` experimental and explicitly warns about bootloops and device damage. The guide was marked last updated October 1, 2026 when checked on December 18, 2026. See [OrangeFox Building](https://wiki.orangefox.tech/dev/building) and [OrangeFox build variables](https://wiki.orangefox.tech/dev/build_vars).
+
 Accordingly:
 - Do not mark a build as compatible merely because `vendor_boot` is header v4.
 - Do not produce or publish a purportedly installable recovery image until the device's vendor ramdisk fragment metadata, bootloader behavior, and packaging requirements are verified.
