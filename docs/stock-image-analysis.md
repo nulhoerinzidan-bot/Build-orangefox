@@ -31,6 +31,8 @@ The base DTB reports `model = "Spreadtrum UMS9230 1H10 SoC"`, `compatible = "spr
 
 The vendor boot header records page size 4096, ramdisk address 0x05400000, DTB address 0x01f00000, and vendor command line `console=ttyS1,115200n8 buildvariant=user`. Its DT table contains one FDT entry.
 
+The builder notebook now reads the vendor_boot v4 `dtb_size` field, computes the aligned DTB payload offset after the vendor ramdisk, validates the FDT magic and totalsize, and saves the extracted base blob as `vendor_boot_embedded.dtb`. It also accepts an optional separate DTB partition dump and searches it for valid FDT blobs. If the separate dump is omitted or zero-filled, extraction from vendor_boot still proceeds. A `dtc` step decompiles extracted blobs to `.dts` for inspection; this does not create a complete Android device tree source directory.
+
 The base DTB is therefore embedded in `vendor_boot`; the standalone `dtb_a` dump is not the only possible DTB source. `dtbo_a/b` are overlays, not the base DTB.
 
 ## Matching DTBO entry and touchscreen
