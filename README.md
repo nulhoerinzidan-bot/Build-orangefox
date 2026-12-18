@@ -1,14 +1,21 @@
 # OrangeFox Builder — ADVAN Sketsa 3
 
-Proyek ini menggunakan **GitHub Pages sebagai antarmuka** dan **GitHub Actions sebagai lingkungan otomatisasi**. Google Colab/Jupyter bukan bagian dari alur penggunaan.
+Proyek ini menggunakan **GitHub Pages sebagai antarmuka** dan **GitHub Actions sebagai lingkungan otomatisasi**. Semua analisis firmware berjalan di GitHub Actions.
 
-## Jalur saat ini
+## Analisis firmware otomatis
 
-1. Unggah aset firmware `boot.img` dan `vendor_boot.img` ke GitHub Releases. Jangan commit firmware stock ke source repository.
-2. Buka [workflow analisis firmware](https://github.com/nulhoerinzidan-bot/Build-orangefox/actions/workflows/analyze-stock.yml).
-3. Pilih **Run workflow**, lalu masukkan URL aset GitHub untuk boot dan vendor_boot.
-4. URL DTB terpisah bersifat opsional. Jika kosong, workflow mencoba mengekstrak base DTB dari vendor_boot.
-5. Unduh laporan, DTB, dan DTS dari Actions Artifact.
+1. Buka [form New Release](https://github.com/nulhoerinzidan-bot/Build-orangefox/releases/new) dan buat tag baru.
+2. Saat release masih draft, unggah aset dengan nama tepat `boot.img` dan `vendor_boot.img`.
+3. `dtb.img` boleh ditambahkan sebagai input opsional. Jika tidak ada, workflow akan mencoba mengekstrak DTB dari `vendor_boot.img`.
+4. Setelah semua aset selesai diunggah, terbitkan release.
+5. Event release yang diterbitkan otomatis menjalankan workflow **OrangeFox stock analysis**.
+6. Unduh laporan, DTB, dan DTS melalui **Actions → workflow run → Artifacts**.
+
+Jangan commit image firmware stock ke source repository.
+
+## Jalur manual
+
+Jika aset sudah ada di GitHub Releases, workflow [OrangeFox stock analysis](https://github.com/nulhoerinzidan-bot/Build-orangefox/actions/workflows/analyze-stock.yml) juga dapat dijalankan melalui **Run workflow** dengan mengisi URL GitHub untuk `boot.img`, `vendor_boot.img`, dan (opsional) `dtb.img`.
 
 ## Device facts recorded
 
@@ -20,19 +27,20 @@ Proyek ini menggunakan **GitHub Pages sebagai antarmuka** dan **GitHub Actions s
 
 ## Status implementasi
 
-- [x] GitHub Pages tidak lagi dirancang sebagai launcher Colab.
-- [x] GitHub Actions menerima URL aset firmware, memeriksa boot/vendor_boot, mengekstrak DTB embedded bila tersedia, menerima DTB terpisah secara opsional, dan menyimpan hasil sebagai artifact.
+- [x] GitHub Pages menjadi antarmuka proyek.
+- [x] GitHub Release yang diterbitkan dapat memicu analisis firmware secara otomatis.
+- [x] Workflow manual berbasis URL tetap tersedia.
+- [x] Analisis boot/vendor_boot, ekstraksi DTB embedded, input DTB opsional, dan artifact Actions.
 - [ ] Kompilasi OrangeFox penuh di GitHub Actions.
 - [ ] Device tree Android ADVAN Sketsa 3 yang tervalidasi.
 - [ ] Validasi final target image dan kompatibilitas boot flow.
 
-**Penting:** workflow yang tersedia saat ini adalah tahap analisis stock image, bukan klaim bahwa recovery sudah berhasil dikompilasi. Belum ada device tree Android khusus Sketsa 3 yang terverifikasi siap build. DTB/DTS tidak menggantikan `BoardConfig.mk`, `device.mk`, product makefiles, fstab, dan konfigurasi recovery lainnya. Target vendor_boot-as-recovery juga belum terbukti kompatibel pada bootloader perangkat.
+**Penting:** workflow yang tersedia saat ini adalah tahap analisis stock image, bukan klaim bahwa recovery sudah berhasil dikompilasi. Belum ada device tree Android khusus Sketsa 3 yang terverifikasi siap build. DTB/DTS tidak menggantikan `BoardConfig.mk`, `device.mk`, product makefiles, fstab, dan konfigurasi recovery lainnya. Target `vendor_boot` juga belum terbukti kompatibel dengan alur boot perangkat.
 
 ## Referensi dan dokumentasi
 
 - [Device bring-up plan](docs/bringup-plan.md)
 - [Stock image analysis](docs/stock-image-analysis.md)
 - [Vendor boot target assessment](docs/vendor-boot-target-assessment.md)
-- [OrangeFox upstream builder](https://github.com/chunix64/jupyter-orangefox-builder) — referensi asal notebook saja, bukan runtime yang diperlukan.
 
-No flashing or partition-write workflow is included.
+No flashing or partition-write workflow is included in this repository.
