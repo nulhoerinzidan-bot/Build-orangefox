@@ -106,10 +106,27 @@ def main():
         if entry_size < 108 or table_size < count*entry_size or table_off+table_size > len(v):
             raise ValueError("Vendor ramdisk table tidak konsisten atau di luar file")
         names={0:"NONE",1:"PLATFORM",2:"RECOVERY",3:"DLKM"}; entries=[]
+        fragment_dir=OUT/"vendor_ramdisk_fragments"
+        fragment_dir.mkdir(parents=True,exist_ok=True)
+        if page+ramdisk > len(v):
+            raise ValueError("Vendor ramdisk berada di luar ukuran vendor_boot")
         for i in range(count):
             e=v[table_off+i*entry_size:table_off+(i+1)*entry_size]
+            frag_size=int.from_bytes(e[:4],"little")
+            frag_off=int.from_bytes(e[4:8],"little")
             typ=int.from_bytes(e[8:12],"little")
-            entries.append({"index":i,"size":int.from_bytes(e[:4],"little"),"offset":int.from_bytes(e[4:8],"little"),"type":typ,"type_name":names.get(typ,"UNKNOWN"),"name":e[12:44].split(b"\0",1)[0].decode("ascii","replace")})
+            typ_name=names.get(typ,"UNKNOWN")
+            frag_name=e[12:44].split(b"\\0",1)[0].decode("ascii","replace")
+            if frag_off+frag_size > ramdisk:
+                raise ValueError(f"Fragment vendor ramdisk {i} berada di luar vendor_ramdisk_size")
+            item={"index":i,"size":frag_size,"offset":frag_off,"type":typ,"type_name":typ_name,"name":frag_name}
+            if frag_size:
+                safe_name=re.sub(r"[^a-zA-Z0-9_.-]+","_",frag_name).strip("._") or "unnamed"
+                fragment_path=fragment_dir/f"fragment_{i:02d}_{typ_name.lower()}_{safe_name}.bin"
+                start=page+frag_off
+                fragment_path.write_bytes(v[start:start+frag_size])
+                item["path"]=str(fragment_path)
+            entries.append(item)
         vr["ramdisk_entries"]=entries
         vr["has_recovery_fragment"]=any(e["type"]==2 for e in entries)
     else:
