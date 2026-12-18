@@ -1,0 +1,38 @@
+name: Validate builder sources
+
+on:
+  push:
+    branches: [main]
+    paths: ["notebooks/**", "index.html", ".github/workflows/validate-notebook.yml"]
+  pull_request:
+    paths: ["notebooks/**", "index.html", ".github/workflows/validate-notebook.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate notebook JSON and Python syntax
+        run: |
+          python - <<'PY'
+          import ast, json
+          from pathlib import Path
+          path = Path("notebooks/orangefox-builder-advan.ipynb")
+          nb = json.loads(path.read_text(encoding="utf-8"))
+          assert nb.get("nbformat") == 4
+          code_cells = [c for c in nb.get("cells", []) if c.get("cell_type") == "code"]
+          for n, cell in enumerate(code_cells, 1):
+              src = "".join(cell.get("source", []))
+              if src.strip():
+                  ast.parse(src, filename=f"{path}:cell-{n}")
+          print(f"Notebook valid: {len(nb.get('cells', []))} cells, {len(code_cells)} code cells.")
+          PY
+      - name: Check landing page
+        run: test -s index.html
