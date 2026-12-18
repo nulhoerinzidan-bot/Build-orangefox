@@ -1,0 +1,42 @@
+name: Validate GitHub Actions builder
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/**"
+      - "index.html"
+      - "README.md"
+      - "docs/**"
+  pull_request:
+    paths:
+      - "scripts/**"
+      - ".github/workflows/**"
+      - "index.html"
+      - "README.md"
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Python pipeline
+        run: python -m py_compile scripts/analyze_stock.py
+      - name: Check GitHub-only landing page
+        run: |
+          ! grep -Eqi 'colab\\.research|jupyter|google colab' index.html
+          grep -q 'actions/workflows/analyze-stock.yml' index.html
+      - name: Check workflow inputs and optional DTB
+        run: |
+          grep -q 'workflow_dispatch:' .github/workflows/analyze-stock.yml
+          grep -q 'dtb_url:' .github/workflows/analyze-stock.yml
+          grep -q 'required: false' .github/workflows/analyze-stock.yml
