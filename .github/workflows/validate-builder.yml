@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "scripts/**"
+      - "tests/**"
       - ".github/workflows/**"
       - "index.html"
       - "README.md"
@@ -12,6 +13,7 @@ on:
   pull_request:
     paths:
       - "scripts/**"
+      - "tests/**"
       - ".github/workflows/**"
       - "index.html"
       - "README.md"
@@ -29,16 +31,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate Python pipeline
+      - name: Validate Python pipeline and tests
         run: |
-          python -m py_compile scripts/analyze_stock.py tests/test_analyze_stock.py
+          python -m py_compile scripts/analyze_stock.py scripts/prepare_firmware_inputs.py tests/test_analyze_stock.py
           python -m unittest discover -s tests -v
       - name: Check GitHub-only landing page
         run: |
           ! grep -Eqi 'colab\\.research|jupyter|google colab' index.html
           grep -q 'actions/workflows/analyze-stock.yml' index.html
-      - name: Check workflow inputs and optional DTB
+          grep -q 'releases/new' index.html
+      - name: Check manual and automatic firmware inputs
         run: |
+          grep -q '^  release:' .github/workflows/analyze-stock.yml
+          grep -q 'types: \[published\]' .github/workflows/analyze-stock.yml
           grep -q 'workflow_dispatch:' .github/workflows/analyze-stock.yml
+          grep -q 'python scripts/prepare_firmware_inputs.py' .github/workflows/analyze-stock.yml
           grep -q 'dtb_url:' .github/workflows/analyze-stock.yml
           grep -q 'required: false' .github/workflows/analyze-stock.yml
