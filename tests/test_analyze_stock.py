@@ -211,7 +211,7 @@ class TestFirmwareReleaseInputs(unittest.TestCase):
     def test_url_rejects_newline_injection(self):
         with self.assertRaisesRegex(ValueError, "karakter"):
             firmware_inputs.validate_github_url(
-                "boot.img", "https://github.com/user/repo/boot.img\\nother=value"
+                "boot.img", "https://github.com/user/repo/boot.img" + chr(10) + "other=value"
             )
 
     def test_manual_inputs_keep_dtb_optional(self):
