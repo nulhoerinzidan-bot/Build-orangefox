@@ -158,3 +158,78 @@ class AnalyzerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+INPUT_SCRIPT = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "prepare_firmware_inputs.py"
+INPUT_SPEC = importlib.util.spec_from_file_location("prepare_firmware_inputs", INPUT_SCRIPT)
+firmware_inputs = importlib.util.module_from_spec(INPUT_SPEC)
+assert INPUT_SPEC and INPUT_SPEC.loader
+INPUT_SPEC.loader.exec_module(firmware_inputs)
+
+
+class TestFirmwareReleaseInputs(unittest.TestCase):
+    def setUp(self):
+        self.assets = [
+            {
+                "name": "boot.img",
+                "browser_download_url": "https://github.com/example/project/releases/download/stock/boot.img",
+            },
+            {
+                "name": "vendor_boot.img",
+                "browser_download_url": "https://github.com/example/project/releases/download/stock/vendor_boot.img",
+            },
+        ]
+
+    def test_release_assets_resolve_required_files(self):
+        result = firmware_inputs.release_asset_urls({"release": {"assets": self.assets}})
+        self.assertEqual(result["boot_url"], self.assets[0]["browser_download_url"])
+        self.assertEqual(result["vendor_boot_url"], self.assets[1]["browser_download_url"])
+        self.assertEqual(result["dtb_url"], "")
+
+    def test_release_accepts_optional_separate_dtb(self):
+        assets = self.assets + [{
+            "name": "dtb.img",
+            "browser_download_url": "https://github.com/example/project/releases/download/stock/dtb.img",
+        }]
+        result = firmware_inputs.release_asset_urls({"release": {"assets": assets}})
+        self.assertTrue(result["dtb_url"].endswith("/dtb.img"))
+
+    def test_release_rejects_missing_required_asset(self):
+        with self.assertRaisesRegex(ValueError, "vendor_boot.img"):
+            firmware_inputs.release_asset_urls({"release": {"assets": self.assets[:1]}})
+
+    def test_release_rejects_duplicate_asset_names(self):
+        assets = self.assets + [dict(self.assets[0])]
+        with self.assertRaisesRegex(ValueError, "duplikat"):
+            firmware_inputs.release_asset_urls({"release": {"assets": assets}})
+
+    def test_release_rejects_non_github_asset_url(self):
+        assets = [dict(asset) for asset in self.assets]
+        assets[0]["browser_download_url"] = "https://example.org/boot.img"
+        with self.assertRaisesRegex(ValueError, "GitHub"):
+            firmware_inputs.release_asset_urls({"release": {"assets": assets}})
+
+    def test_url_rejects_newline_injection(self):
+        with self.assertRaisesRegex(ValueError, "karakter"):
+            firmware_inputs.validate_github_url(
+                "boot.img", "https://github.com/user/repo/boot.img\\nother=value"
+            )
+
+    def test_manual_inputs_keep_dtb_optional(self):
+        result = firmware_inputs.prepare_urls(
+            "workflow_dispatch",
+            "",
+            {
+                "BOOT_URL": self.assets[0]["browser_download_url"],
+                "VENDOR_BOOT_URL": self.assets[1]["browser_download_url"],
+                "DTB_URL": "",
+            },
+        )
+        self.assertEqual(result["dtb_url"], "")
+
+    def test_release_event_requires_release_payload(self):
+        with self.assertRaisesRegex(ValueError, "objek release"):
+            firmware_inputs.release_asset_urls({"action": "published"})
+
+
+if __name__ == "__main__":
+    unittest.main()
