@@ -5,33 +5,46 @@
 <style>
 :root{color-scheme:dark;--bg:#050505;--panel:#101010;--line:#292929;--muted:#929292;--fg:#f4f4f4}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{width:min(760px,calc(100% - 32px));margin:0 auto;padding:56px 0}
+main{width:min(760px,calc(100% - 32px));margin:0 auto;padding:48px 0}
 header{text-align:center;margin-bottom:34px}.mark{width:46px;height:46px;border:1px solid #444;border-radius:14px;display:grid;place-items:center;margin:0 auto 15px;font-weight:850}
 h1{font-size:clamp(27px,6vw,38px);letter-spacing:-1.3px;margin:0}.sub{color:var(--muted);margin:8px 0 0;font-size:13px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:14px 0}
 h2{font-size:15px;margin:0 0 10px}.panel p{color:#b5b5b5;font-size:13px;margin:0 0 12px}
 a.btn{display:inline-block;background:#f2f2f2;color:#080808;text-decoration:none;font-weight:800;font-size:13px;padding:12px 17px;border-radius:10px;margin:5px 7px 0 0}
 a.secondary{background:#191919;color:#eee;border:1px solid #444}
-ul{padding-left:19px;color:#b5b5b5;font-size:13px;margin:8px 0 0}li{margin:5px 0}
+ol,ul{padding-left:20px;color:#b5b5b5;font-size:13px;margin:9px 0 0}li{margin:7px 0}
 .note{border-left:2px solid #777;padding:3px 0 3px 12px;color:#aaa;font-size:12px;margin-top:14px}
+code{color:#eee}
 footer{text-align:center;color:#555;font-size:11px;margin-top:34px}
 </style></head><body><main>
 <header><div class="mark">OF</div><h1>OrangeFox Builder</h1><p class="sub">ADVAN Sketsa 3 · GitHub Actions pipeline</p></header>
+
 <section class="panel">
-<h2>Analisis firmware melalui GitHub Actions</h2>
-<p>Google Colab/Jupyter tidak digunakan. Proses analisis berjalan langsung di GitHub Actions.</p>
-<a class="btn" href="https://github.com/nulhoerinzidan-bot/Build-orangefox/actions/workflows/analyze-stock.yml">Buka workflow</a>
-<a class="btn secondary" href="https://github.com/nulhoerinzidan-bot/Build-orangefox/releases">GitHub Releases</a>
-<ul>
-<li>Unggah aset <code>boot.img</code> dan <code>vendor_boot.img</code> ke GitHub Releases.</li>
-<li>Salin URL aset GitHub ke input workflow saat memilih <b>Run workflow</b>.</li>
-<li>DTB terpisah opsional. Jika kosong, workflow mencoba mengekstrak DTB dari <code>vendor_boot</code>.</li>
-<li>Laporan, DTB, dan DTS tersedia sebagai Actions Artifact.</li>
-</ul></section>
+<h2>Analisis firmware otomatis</h2>
+<p>Unggah firmware sebagai aset GitHub Release. Setelah release diterbitkan, GitHub Actions otomatis mengambil berkas dan menjalankan analisis.</p>
+<ol>
+<li>Buka halaman <b>New release</b> dan buat tag baru.</li>
+<li>Tambahkan aset dengan nama tepat <code>boot.img</code> dan <code>vendor_boot.img</code>.</li>
+<li>Tambahkan <code>dtb.img</code> hanya bila memiliki dump DTB terpisah. Berkas ini opsional.</li>
+<li>Terbitkan release. Workflow analisis akan berjalan otomatis; hasilnya ada di bagian <b>Actions → Artifacts</b>.</li>
+</ol>
+<a class="btn" href="https://github.com/nulhoerinzidan-bot/Build-orangefox/releases/new">Unggah firmware ke Releases</a>
+<a class="btn secondary" href="https://github.com/nulhoerinzidan-bot/Build-orangefox/actions">Lihat proses Actions</a>
+<p class="note">Unggah semua aset ketika release masih berstatus draft, lalu terbitkan setelah selesai. Jangan commit image firmware ke source repository.</p>
+</section>
+
+<section class="panel">
+<h2>Jalankan dengan URL secara manual</h2>
+<p>Untuk aset yang sudah berada di GitHub Releases, workflow juga menerima URL secara manual.</p>
+<a class="btn secondary" href="https://github.com/nulhoerinzidan-bot/Build-orangefox/actions/workflows/analyze-stock.yml">Buka workflow analisis</a>
+</section>
+
 <section class="panel">
 <h2>Status kompilasi OrangeFox</h2>
-<p>Tahap analisis stock image sudah disiapkan di Actions. Kompilasi recovery belum diaktifkan karena device tree Android khusus ADVAN Sketsa 3 belum tervalidasi dan kompatibilitas target boot belum terbukti.</p>
-<p class="note">DTB/DTS bukan pengganti device tree Android. Workflow tidak mengarang BoardConfig, fstab, atau konfigurasi perangkat yang belum terbukti. Tidak ada proses flashing perangkat.</p>
-<a class="btn secondary" href="https://github.com/nulhoerinzidan-bot/Build-orangefox/actions">Semua workflow</a>
-</section><footer>ORANGEFOX BUILDER · ADVAN · GITHUB ACTIONS</footer>
+<p>Pipeline saat ini memeriksa struktur stock image, mengekstrak DTB dari <code>vendor_boot</code> bila tersedia, dan menyimpan laporan sebagai artifact.</p>
+<p>Kompilasi recovery belum diaktifkan. Device tree Android khusus ADVAN Sketsa 3 dan target image final belum tervalidasi, sehingga situs ini tidak mengklaim menghasilkan recovery yang siap dipakai.</p>
+<p class="note">DTB/DTS bukan pengganti device tree Android. Belum ada konfigurasi build atau image instalasi yang diterbitkan. Tidak ada proses penulisan partisi perangkat.</p>
+</section>
+
+<footer>ORANGEFOX BUILDER · ADVAN · GITHUB ACTIONS</footer>
 </main></body></html>
