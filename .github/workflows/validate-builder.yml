@@ -30,7 +30,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate Python pipeline
-        run: python -m py_compile scripts/analyze_stock.py
+        run: |
+          python -m py_compile scripts/analyze_stock.py tests/test_analyze_stock.py
+          python -m unittest discover -s tests -v
       - name: Check GitHub-only landing page
         run: |
           ! grep -Eqi 'colab\\.research|jupyter|google colab' index.html
