@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050505"><title>OrangeFox Builder</title>
+<style>
+:root{color-scheme:dark;--bg:#050505;--panel:#0d0d0d;--line:#292929;--muted:#888;--white:#f4f4f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{width:min(850px,calc(100% - 32px));margin:auto;padding:48px 0 56px}header{text-align:center;margin-bottom:38px}
+.mark{width:42px;height:42px;border:1px solid #444;border-radius:13px;display:grid;place-items:center;margin:0 auto 14px;font-weight:800;letter-spacing:-2px}
+h1{font-size:clamp(25px,5vw,34px);letter-spacing:-1.2px;margin:0}.subtitle{color:var(--muted);margin:7px 0 0;font-size:13px}
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.slot{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;min-width:0}
+.slot-title{font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;margin-bottom:13px;color:#ddd}
+.drop{height:190px;border:1px dashed #414141;border-radius:12px;background:#090909;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;cursor:pointer}
+.drop:hover,.drop.over{border-color:#aaa;background:#111}.plus{width:35px;height:35px;border:1px solid #3c3c3c;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#ddd;margin-bottom:10px}
+.drop b{font-size:14px;font-weight:650}.drop small{color:var(--muted);font-size:12px;margin-top:5px;overflow-wrap:anywhere}.drop input{display:none}
+.file-state{font-size:11px;color:#aaa;margin-top:10px;min-height:17px;overflow-wrap:anywhere}
+.actions{display:flex;justify-content:center;gap:10px;margin:18px 0 0}button{border:1px solid #eee;border-radius:10px;padding:12px 27px;font-weight:750;font-size:13px;cursor:pointer}
+button:disabled{opacity:.35;cursor:not-allowed}.upload-btn{background:#f1f1f1;color:#080808}.make-btn,.check-btn{background:#171717;color:#eee;border-color:#444}
+.notice{color:#888;text-align:center;font-size:11px;margin:13px auto 0;max-width:600px}
+.track{margin-top:42px;border-top:1px solid #222;padding-top:25px}.track h2{font-size:15px;margin:0 0 7px}.track p{color:var(--muted);font-size:12px;margin:0 0 14px}
+.paste-row{display:flex;gap:9px}.paste-row input{flex:1;min-width:0;background:#0d0d0d;border:1px solid #303030;border-radius:10px;padding:12px 13px;color:#fff;outline:none}
+.progress-card{display:none;margin-top:14px;border:1px solid #292929;border-radius:13px;background:#0c0c0c;padding:16px}.progress-card.show{display:block}
+.progress-top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px}.percent{font-variant-numeric:tabular-nums;color:#eee;font-weight:750}
+.bar{height:7px;border-radius:99px;background:#242424;overflow:hidden;margin:13px 0 9px}.fill{height:100%;width:0;background:#eee;border-radius:99px;transition:width .3s}
+.progress-detail{color:#888;font-size:11px;overflow-wrap:anywhere}footer{text-align:center;color:#555;font-size:11px;margin-top:38px}
+@media(max-width:560px){main{padding-top:30px}.upload-grid{gap:9px}.slot{padding:10px}.slot-title{font-size:11px}.drop{height:155px;padding:8px}.drop b{font-size:12px}.drop small{font-size:10px}.actions button{flex:1;padding:12px 10px}.paste-row{flex-direction:column}.check-btn{width:100%}}
+</style></head>
+<body><main>
+<header><div class="mark">OF</div><h1>OrangeFox Builder</h1><p class="subtitle">ADVan firmware workspace</p></header>
+<section class="upload-grid">
+<article class="slot"><div class="slot-title">boot</div><label class="drop" id="bootDrop"><input id="bootInput" type="file" accept=".img,.bin,application/octet-stream"><span class="plus">+</span><b>Pilih file boot</b><small id="bootName">Ketuk atau letakkan file di sini</small></label><div class="file-state" id="bootMeta">Belum ada file</div></article>
+<article class="slot"><div class="slot-title">vendor_boot</div><label class="drop" id="vendorDrop"><input id="vendorInput" type="file" accept=".img,.bin,application/octet-stream"><span class="plus">+</span><b>Pilih file vendor_boot</b><small id="vendorName">Ketuk atau letakkan file di sini</small></label><div class="file-state" id="vendorMeta">Belum ada file</div></article>
+</section>
+<div class="actions"><button class="upload-btn" id="uploadBtn" disabled>Upload</button><button class="make-btn" id="makeBtn" disabled>Make</button></div>
+<div class="notice" id="notice">Pilih kedua image terlebih dahulu. Backend upload dan workflow build belum diaktifkan.</div>
+<section class="track"><h2>Progress GitHub Actions</h2><p>Tempel URL atau ID run untuk membuka halaman progres GitHub Actions.</p>
+<div class="paste-row"><input id="runInput" type="text" placeholder="Tempel URL / ID Actions di sini" autocomplete="off"><button class="check-btn" id="checkBtn">Buka progres</button></div>
+<div class="progress-card" id="progressCard"><div class="progress-top"><strong id="progressTitle">Status</strong><span class="percent" id="percent">—</span></div><div class="bar"><div class="fill" id="fill"></div></div><div class="progress-detail" id="progressDetail"></div></div></section>
+<footer>ORANGEFOX BUILDER · ADVAN</footer></main>
+<script>
+const files={boot:null,vendor_boot:null},$=id=>document.getElementById(id),pretty=n=>n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
+function setFile(slot,file){if(!file)return;files[slot]=file;const p=slot==='boot'?'boot':'vendor';$(p+'Name').textContent=file.name;$(p+'Meta').textContent=pretty(file.size)+' · '+file.name;$('uploadBtn').disabled=$('makeBtn').disabled=!(files.boot&&files.vendor_boot);$('notice').textContent=files.boot&&files.vendor_boot?'Kedua image terpilih di browser. Pengiriman belum aktif sampai backend aman disiapkan.':'Pilih kedua image terlebih dahulu.'}
+for(const [s,p] of [['boot','boot'],['vendor_boot','vendor']]){const i=$(p+'Input'),d=$(p+'Drop');i.addEventListener('change',e=>setFile(s,e.target.files[0]));d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('over')});d.addEventListener('dragleave',()=>d.classList.remove('over'));d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('over');setFile(s,e.dataTransfer.files[0])})}
+$('uploadBtn').onclick=()=>$('notice').textContent='Belum mengirim file: endpoint upload aman belum dipasang. Jangan masukkan token GitHub ke halaman publik.';
+$('makeBtn').onclick=async()=>{const msg='Workflow build belum diaktifkan. Upload backend dan konfigurasi device-specific OrangeFox masih diperlukan.';try{await navigator.clipboard.writeText(msg);$('notice').textContent='Status integrasi disalin.'}catch{$('notice').textContent=msg}};
+$('checkBtn').onclick=()=>{const v=$('runInput').value.trim(),c=$('progressCard');c.classList.add('show');if(/^https:\/\/github\.com\//i.test(v)){ $('progressTitle').textContent='Membuka GitHub Actions';$('percent').textContent='';$('fill').style.width='0%';$('progressDetail').textContent='Status dan log asli ditampilkan oleh GitHub.';window.open(v,'_blank','noopener')}else{$('progressTitle').textContent='URL belum valid';$('percent').textContent='—';$('fill').style.width='0%';$('progressDetail').textContent='Tempel URL lengkap halaman workflow run GitHub.'}};
+</script></body></html>
