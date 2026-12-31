@@ -76,7 +76,7 @@ The vendor ramdisk was decompressed and its module metadata inspected:
 - It appears in `lib/modules/modules.load.recovery` at line 145.
 - `modules.dep` lists the ELAN module with no direct module dependency. The I2C controller, GPIO, and pinctrl platform modules are also in the recovery module load list.
 
-This is a strong match between the DTBO touchscreen node and the module shipped in the stock recovery vendor ramdisk. It is not yet proof that a newly built recovery will load it; the matching kernel, signed module set, module paths, and load order must be preserved.
+This is a strong match between the DTBO touchscreen node and the module shipped in the stock recovery vendor ramdisk. The generated tree retains all 146 stock `.ko` files byte-for-byte. A direct inspection found the Linux `~Module signature appended~` trailer on all 146 files, and the static audit now checks for that trailer in addition to ELF64/AArch64 and `vermagic=5.4.210`. The kernel configuration enables `CONFIG_MODULE_SIG_FORCE=y`, so the matched stock kernel/module set and module bytes must be preserved. The audit does not cryptographically validate the signature key against the running kernel; it verifies presence of the standard trailer only.
 
 ## Kernel config
 
