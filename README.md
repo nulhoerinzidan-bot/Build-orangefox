@@ -37,11 +37,12 @@ Jika aset sudah ada di GitHub Releases, workflow [OrangeFox stock analysis](http
 - [x] Audit statis DTB, ELF/arsitektur, vermagic dan trailer tanda tangan modul, kelengkapan `modules.load.recovery`, ukuran `vendor_boot`, dan fragment RECOVERY.
 - [x] Audit DTBO opsional untuk board-compatible, ELAN touchscreen, dan panel JD9365.
 - [x] Audit nama partisi fstab terhadap 69 ID pada partition XML stock, termasuk pemeriksaan pasangan slot _a/_b.
+- [x] Simpan peta runtime UFS `/dev/block/by-name` dan ringkasan konfigurasi kernel dari capture read-only 2026-12-31.
 - [ ] Kompilasi OrangeFox penuh di GitHub Actions.
-- [ ] Review seluruh fstab/by-name, mapping UFS slot-aware, dan adaptasi device tree TWRP agar cocok dengan OrangeFox.
+- [ ] Selesaikan review semantik fstab recovery, verifikasi alias by-name di recovery, dan adaptasi device tree TWRP agar cocok dengan OrangeFox.
 - [ ] Validasi final target image dan kompatibilitas boot flow.
 
-**Penting:** workflow saat ini adalah tahap analisis stock image, bukan klaim bahwa recovery sudah berhasil dikompilasi. Generator menghasilkan kerangka device tree TWRP dari stock `vendor_boot`; workflow kemudian menjalankan adaptasi UFS yang terbatas dan audit statis. Referensi perangkat eksplisit `/dev/block/mmcblk0boot0/1` dan perintah `force_ro` terkait dinonaktifkan, sedangkan jalur SPL pengganti tidak ditebak. Label tipe filesystem `emmc` di fstab tidak otomatis menunjukkan media internal eMMC. Entri fstab lainnya, mapping slot-aware, kompatibilitas OrangeFox, serta alur recovery `vendor_boot` tetap belum tervalidasi. Lihat `DEVICE-AUDIT.md` dan `DEVICE-TREE-PATCHES.md` di artifact Actions.
+**Penting:** workflow saat ini adalah tahap analisis stock image, bukan klaim bahwa recovery sudah berhasil dikompilasi. Generator menghasilkan kerangka device tree TWRP dari stock `vendor_boot`; workflow kemudian menjalankan adaptasi UFS yang terbatas dan audit statis. Referensi perangkat eksplisit `/dev/block/mmcblk0boot0/1` dan perintah `force_ro` terkait dinonaktifkan, sedangkan jalur SPL pengganti tidak ditebak. Label tipe filesystem `emmc` di fstab tidak otomatis menunjukkan media internal eMMC. Entri fstab lainnya, alias by-name di recovery, semantik slot untuk entri fstab yang masih REVIEW, kompatibilitas OrangeFox, serta alur recovery `vendor_boot` tetap belum tervalidasi. Capture runtime terbaru dirangkum di `docs/runtime-diagnostic-analysis.md`. Lihat `DEVICE-AUDIT.md` dan `DEVICE-TREE-PATCHES.md` di artifact Actions.
 
 ## Referensi dan dokumentasi
 
@@ -50,5 +51,6 @@ Jika aset sudah ada di GitHub Releases, workflow [OrangeFox stock analysis](http
 - [DTBO overlay analysis](docs/dtbo-overlay-analysis.md)
 - Partition-map audit details are recorded in [Stock image analysis](docs/stock-image-analysis.md).
 - [Vendor boot target assessment](docs/vendor-boot-target-assessment.md)
+- [Latest runtime diagnostic analysis](docs/runtime-diagnostic-analysis.md)
 
 No flashing or partition-write workflow is included in this repository.

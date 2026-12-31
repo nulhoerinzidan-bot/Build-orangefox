@@ -45,6 +45,12 @@ Accordingly:
 - Do not overwrite the complete stock vendor_boot image as a shortcut; the stock image contains device-specific ramdisk resources and modules that may be required for normal boot.
 - Preserve the exact stock slot-matched vendor_boot and kernel/module pairing during engineering analysis.
 
+## Latest runtime capture supplement (2026-12-31)
+
+The new read-only `OrangeFox-data.zip` capture maps all 69 IDs in the stock partition XML to Android-side `/dev/block/by-name` symlinks and records `spl_a -> /dev/block/sdb` plus `spl_b -> /dev/block/sdc` as additional runtime aliases. The complete map is tracked in `device-data/runtime-by-name-map.txt`. This helps identify the UFS partition nodes but does not prove that recovery recreates those symlinks.
+
+The capture also reports `CONFIG_MODULE_SIG_FORCE=y`; the generated vendor_boot artifact found 146 signed-module trailers and matching 5.4.210 vermagic, but cryptographic acceptance by the recovery kernel is still unknown. See [runtime diagnostic analysis](runtime-diagnostic-analysis.md).
+
 ## Remaining validation gates
 
 1. Reconcile the evidence that stock `boot.img` contains only the init executable/build.prop while the vendor_boot PLATFORM fragment contains `init.recovery.common.rc` and a `ro.bootmode=recovery` trigger. The vendor_boot table itself still has no RECOVERY fragment, so bootloader fragment selection remains unproven.
@@ -65,6 +71,6 @@ Accordingly:
 
 **Selected target direction: vendor_boot-as-recovery.**
 **Compatibility: not yet proven.** The uploaded stock vendor_boot images have only one PLATFORM ramdisk entry and no RECOVERY entry.
-**Generated device tree: automated extraction/generation is now wired into the stock-analysis workflow using a pinned Unisoc-aware TWRP generator; output still requires review and OrangeFox adaptation.**
+**Generated device tree: automated extraction/generation is now wired into the stock-analysis workflow using a pinned Unisoc-aware TWRP generator; output still requires review and OrangeFox adaptation. Latest successful analysis run: #24 (`52919762714`).**
 **Compiled OrangeFox image: not yet produced.**
 **No device partition has been modified.**

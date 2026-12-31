@@ -102,9 +102,17 @@ The project owner has explicitly selected `vendor_boot` as the intended OrangeFo
 
 The device-specific vendor ramdisk table and bootloader recovery selection behavior remain unverified. Do not mark the device tree build-ready or publish an installable image until those checks are complete.
 
+## 11. Latest runtime diagnostic capture (2026-12-31)
+
+The new `OrangeFox-data.zip` capture is documented in [runtime-diagnostic-analysis.md](runtime-diagnostic-analysis.md). It records 71 partition-name symlinks (the 69 stock XML IDs plus `spl_a` and `spl_b` runtime aliases), a selected kernel config, 173 loaded modules, and identical 116-entry `modules.load` lists from the vendor and vendor_dlkm locations. The complete Android-side mapping is in `device-data/runtime-by-name-map.txt`.
+
+This narrows the physical UFS mapping question, but it does not establish that the same `/dev/block/by-name` links exist in recovery. The capture also confirms `CONFIG_MODULE_SIG_FORCE=y`; module signature trailers and vermagic are not enough to prove that the recovery kernel trusts the module signer.
+
+The latest successful stock-analysis run is #24 (`52919762714`), which generated the preliminary 217-file TWRP-compatible tree and audited 146 extracted modules. The latest runtime capture and the generated-tree artifact are distinct evidence sets.
+
 ## Current status
 
-**Research and planning only. No OrangeFox compilation has been run. No recovery image exists. No device partition has been modified.**
+**Research and preparation only. No OrangeFox compilation has been run. No recovery image exists. No device partition has been modified.**
 
 
 ## 9. Public reference-tree search
@@ -122,12 +130,12 @@ A public device-information listing independently associates ADVAN_SKETSA3 with 
 
 ## 10. Next engineering gates
 
-The initial generated tree and automated audit now exist. Latest audited run: `52908426360`; see the generated `DEVICE-AUDIT.md` and `DEVICE-TREE-PATCHES.md` in its artifact. The next engineering gates are still unresolved and must be answered from stock artifacts and a compatible build system—not by guessing:
+The initial generated tree and automated audit now exist. Latest successful stock-analysis run: `52919762714`; see the generated `DEVICE-AUDIT.md` and `DEVICE-TREE-PATCHES.md` in its artifact. The next engineering gates are still unresolved and must be answered from stock artifacts and a compatible build system—not by guessing:
 
 1. Identify the exact boot-time recovery arrangement (boot ramdisk vs vendor_boot recovery ramdisk) from the stock ramdisk layout and device boot flow.
 2. Resolve the `ro.boot.dtbo_idx=1` versus DTBO `bootargs_ext` index discrepancy.
 3. Determine which stock slot-A kernel/module set is intended for recovery and whether the recovery ramdisk can use the shipped signed modules as-is.
-4. Derive a recovery fstab from the actual UFS partition names and the real logical partition metadata.
-5. Only after those gates, create and test the device makefiles and a pinned OrangeFox build configuration.
+4. Finish recovery fstab review using the newly captured Android-side UFS by-name map, then prove the same aliases and slot behavior inside recovery.
+5. Adapt the preliminary TWRP tree to OrangeFox 12.1, including its product makefile and vendor_boot integration, then run a pinned build only after the recovery target is proven.
 
 Until then, a generated `BoardConfig.mk` or workflow would encode unverified assumptions and could misleadingly look build-ready.

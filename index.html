@@ -43,7 +43,7 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:34px}
 <h2>Status generasi device tree</h2>
 <p>Pipeline sudah memiliki tahap ekstraksi DTB dan vendor ramdisk dari <code>vendor_boot v4</code>, lalu menjalankan generator khusus Unisoc untuk membuat kerangka device tree TWRP ADVAN Sketsa 3.</p>
 <p>Artifact berisi hasil device tree, manifest file, laporan BoardConfig, DTB, dan hasil analisis stock image. Kerangka ini masih perlu ditinjau dan disesuaikan untuk OrangeFox.</p>
-<p class="note">Kompilasi recovery OrangeFox belum diaktifkan. Belum ada image recovery yang dihasilkan atau divalidasi. Workflow ini tidak menulis partisi perangkat.</p>
+<p>Capture diagnostik terbaru sudah menambahkan peta 69 ID partisi XML ke symlink UFS Android, dua alias SPL, dan ringkasan konfigurasi kernel. Lihat <a href="https://github.com/nulhoerinzidan-bot/Build-orangefox/blob/main/docs/runtime-diagnostic-analysis.md">laporan runtime</a>.</p><p class="note">Kompilasi recovery OrangeFox belum diaktifkan. Belum ada image recovery yang dihasilkan atau divalidasi. Target boot recovery dari vendor_boot dan integrasi OrangeFox masih harus dibuktikan. Workflow ini tidak menulis partisi perangkat.</p>
 </section>
 
 <footer>ORANGEFOX BUILDER · ADVAN · GITHUB ACTIONS</footer>
