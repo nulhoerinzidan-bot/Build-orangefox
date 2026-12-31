@@ -97,7 +97,7 @@ jobs:
           test -s "$TREE/twrp_sketsa3.mk"
           test -s "$TREE/prebuilt/dtb.img"
           test -d "$TREE/recovery/root"
-          find "$TREE" -type f -printf '%P\\n' | sort > work/device-tree/FILE-MANIFEST.txt
+          find "$TREE" -type f -printf '%P\n' | sort > work/device-tree/FILE-MANIFEST.txt
           {
             echo "Generated tree: $TREE"
             echo "Manufacturer: ADVAN"
