@@ -58,6 +58,7 @@ def release_asset_urls(event: dict) -> dict[str, str]:
         ("boot.img", "boot_url", True),
         ("vendor_boot.img", "vendor_boot_url", True),
         ("dtb.img", "dtb_url", False),
+        ("dtbo.img", "dtbo_url", False),
     ):
         matches = by_name.get(name, [])
         if len(matches) > 1:
@@ -124,12 +125,15 @@ def prepare_urls(event_name: str, event_path: str, environ: dict[str, str]) -> d
         "dtb_url": validate_github_url(
             "dtb.img", environ.get("DTB_URL", ""), required=False
         ),
+        "dtbo_url": validate_github_url(
+            "dtbo.img", environ.get("DTBO_URL", ""), required=False
+        ),
     }
 
 
 def write_outputs(path: str, values: dict[str, str]) -> None:
     with Path(path).open("a", encoding="utf-8") as output:
-        for key in ("boot_url", "vendor_boot_url", "dtb_url"):
+        for key in ("boot_url", "vendor_boot_url", "dtb_url", "dtbo_url"):
             value = values[key]
             if any(char in value for char in ("\r", "\n", "\0")):
                 raise ValueError(f"Nilai output {key} tidak valid.")
@@ -151,6 +155,7 @@ def main() -> int:
         print("boot.img: tersedia")
         print("vendor_boot.img: tersedia")
         print(f"dtb.img: {'tersedia' if values['dtb_url'] else 'opsional, dilewati'}")
+        print(f"dtbo.img: {'tersedia' if values['dtbo_url'] else 'opsional, dilewati'}")
         return 0
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
