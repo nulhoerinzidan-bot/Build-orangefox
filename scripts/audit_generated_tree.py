@@ -10,6 +10,7 @@ import struct
 
 DTBO_MAGIC = 0xD7B7AB1E
 FDT_MAGIC = bytes.fromhex("d00dfeed")
+MODULE_SIG_MARKER = b"~Module signature appended~\\n"
 SPL_HELPER = "/system/bin/create_splloader_dual_slot_byname_path.sh"
 
 def read_text(path):
@@ -73,9 +74,12 @@ def audit_tree(tree, analysis_path=None, expected_kernel=None):
 
     modules = sorted(modules_dir.glob("*.ko")) if modules_dir.is_dir() else []
     vermagic_counts = collections.Counter()
+    signed_modules = 0
     bad_elf = []
     for module in modules:
         data = module.read_bytes()
+        if data.endswith(MODULE_SIG_MARKER):
+            signed_modules += 1
         match = re.search(rb"vermagic=([^\x00]+)", data)
         vermagic = match.group(1).decode("ascii", "replace") if match else "MISSING"
         vermagic_counts[vermagic] += 1
@@ -83,6 +87,10 @@ def audit_tree(tree, analysis_path=None, expected_kernel=None):
             bad_elf.append(module.name)
     if bad_elf:
         issues.append(("WARN", f"{len(bad_elf)} modul bukan ELF64/AArch64"))
+    if modules and signed_modules == len(modules):
+        issues.append(("PASS", f"Seluruh {signed_modules} modul memiliki trailer tanda tangan kernel Linux; kecocokan kunci/cryptographic verification tetap belum diuji."))
+    elif modules:
+        issues.append(("REVIEW", f"Hanya {signed_modules}/{len(modules)} modul memiliki trailer tanda tangan kernel Linux."))
     if expected_kernel:
         mismatched = [v for v in vermagic_counts if not v.startswith(expected_kernel + " ")]
         if mismatched:
@@ -163,7 +171,7 @@ def audit_tree(tree, analysis_path=None, expected_kernel=None):
 
     return {
         "tree": str(tree), "required_missing": missing, "dtb": dtb,
-        "modules": {"count": len(modules), "vermagic": dict(vermagic_counts),
+        "modules": {"count": len(modules), "signed_trailer_count": signed_modules, "vermagic": dict(vermagic_counts),
                     "load_recovery_count": len(loads), "missing_load_entries": missing_loads, "bad_elf": bad_elf},
         "vendor_boot": {"size": stock_size, "ramdisk_entries": fragments, "has_recovery_fragment": has_recovery},
         "issues": issues, "has_errors": any(level == "ERROR" for level, _ in issues)
