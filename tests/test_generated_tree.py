@@ -88,6 +88,8 @@ class GeneratedTreeTests(unittest.TestCase):
             self.assertTrue(result["dtb"]["valid"])
             self.assertEqual(result["modules"]["count"], 1)
             self.assertFalse(result["vendor_boot"]["has_recovery_fragment"])
+            self.assertTrue(any(level == "REVIEW" and "BOARD_RECOVERYIMAGE_PARTITION_SIZE" in msg for level, msg in result["issues"]))
+            self.assertTrue(any(level == "PASS" and "recovery ramdisk" in msg for level, msg in result["issues"]))
             self.assertTrue(any(level == "WARN" and "RECOVERY" in msg for level, msg in result["issues"]))
 
 if __name__ == "__main__":
