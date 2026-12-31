@@ -112,12 +112,30 @@ def install_stock_ufs_helper(tree: pathlib.Path, stock_root: pathlib.Path | None
         destination.chmod(0o755)
     return 1, changed
 
+def remove_physical_recovery_partition_size(board_config: pathlib.Path, backup_dir: pathlib.Path) -> int:
+    if not board_config.is_file():
+        return 0
+    original = board_config.read_text(encoding="utf-8", errors="replace")
+    if not re.search(r"(?m)^TARGET_NO_RECOVERY\s*:?=\s*true\s*$", original):
+        return 0
+    updated, count = re.subn(
+        r"(?m)^BOARD_RECOVERYIMAGE_PARTITION_SIZE\s*:?=[^\n]*\n?",
+        "",
+        original,
+    )
+    if count:
+        backup_once(board_config, backup_dir / "BoardConfig.mk.orig")
+        board_config.write_text(updated, encoding="utf-8")
+    return count
+
 def apply(tree: pathlib.Path, backup_dir: pathlib.Path, report_path: pathlib.Path,
           stock_vendor_ramdisk: pathlib.Path | None = None) -> dict:
     etc = tree / "recovery/root/system/etc"
     init_rc = tree / "recovery/root/init.recovery.common.rc"
     copied, fallback_disabled = install_stock_ufs_helper(tree, stock_vendor_ramdisk, backup_dir)
+    recovery_size_removed = remove_physical_recovery_partition_size(tree / "BoardConfig.mk", backup_dir)
     summary = {
+        "physical_recovery_partition_size_removed": recovery_size_removed,
         "twrp_fstab_lines_removed": edit_lines(etc / "twrp.fstab", backup_dir / "twrp.fstab.orig", strip_mmc_fstab),
         "recovery_fstab_lines_removed": edit_lines(etc / "recovery.fstab", backup_dir / "recovery.fstab.orig", strip_mmc_fstab),
         "force_ro_commands_disabled": edit_lines(init_rc, backup_dir / "init.recovery.common.rc.orig", disable_force_ro),
@@ -142,6 +160,7 @@ def apply(tree: pathlib.Path, backup_dir: pathlib.Path, report_path: pathlib.Pat
     lines = [
         "# Evidence-based UFS adaptation applied to generated tree", "",
         "The target's verified internal storage is UFS. Explicit mmcblk0boot0/1 fstab entries and force_ro sysfs writes are not carried over.",
+        "Because the partition map has no dedicated recovery partition and TARGET_NO_RECOVERY is true, the generated physical BOARD_RECOVERYIMAGE_PARTITION_SIZE template value is removed.",
         "",
         helper_note,
         "",
