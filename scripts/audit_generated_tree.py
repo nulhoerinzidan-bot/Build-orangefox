@@ -109,8 +109,22 @@ def audit_tree(tree, analysis_path=None, expected_kernel=None):
                        if "mmcblk0boot" in line and "force_ro" in line and not line.lstrip().startswith("#")]
     if active_force_ro:
         issues.append(("WARN", f"Ada {len(active_force_ro)} perintah force_ro untuk mmcblk0boot yang belum dinonaktifkan."))
-    if SPL_HELPER in init and not (tree / "recovery/root/system/bin/create_splloader_dual_slot_byname_path.sh").is_file():
+    helper_path = tree / "recovery/root/system/bin/create_splloader_dual_slot_byname_path.sh"
+    if SPL_HELPER in init and not helper_path.is_file():
         issues.append(("REVIEW", "Init masih merujuk helper SPL yang tidak disertakan di recovery root."))
+    elif helper_path.is_file():
+        helper_text = read_text(helper_path)
+        has_a = 'spl_a="0:0:0:1/block"' in helper_text
+        has_b = 'spl_b="0:0:0:2/block"' in helper_text
+        has_emmc_fallback = "mmcblk0boot" in helper_text
+        active_service = (
+            "service create_splloader_dual_slot_byname_path " in init
+            and "start create_splloader_dual_slot_byname_path" in init
+        )
+        if has_a and has_b and not has_emmc_fallback and active_service:
+            issues.append(("PASS", "Helper SPL stock memakai alamat sysfs UFS A/B, fallback eMMC dinonaktifkan, dan service init tetap terpasang."))
+        else:
+            issues.append(("REVIEW", "Helper SPL ada, tetapi pasangan sysfs UFS, fallback eMMC, atau service init perlu diperiksa."))
 
     stock = {}
     if analysis_path and analysis_path.is_file():
