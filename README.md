@@ -6,7 +6,7 @@ Proyek ini menggunakan **GitHub Pages sebagai antarmuka** dan **GitHub Actions s
 
 1. Buka [form New Release](https://github.com/nulhoerinzidan-bot/Build-orangefox/releases/new) dan buat tag baru.
 2. Saat release masih draft, unggah aset dengan nama tepat `boot.img` dan `vendor_boot.img`.
-3. `dtb.img` boleh ditambahkan sebagai input opsional. Jika tidak ada, workflow akan mencoba mengekstrak DTB dari `vendor_boot.img`.
+3. `dtb.img` (DTB dasar) dan `dtbo.img` (overlay panel/touch) boleh ditambahkan sebagai input opsional. Jika DTB dasar terpisah tidak ada, workflow mencoba mengekstraknya dari `vendor_boot.img`.
 4. Setelah semua aset selesai diunggah, terbitkan release.
 5. Event release yang diterbitkan otomatis menjalankan workflow **OrangeFox stock analysis**.
 6. Workflow membedah `vendor_boot.img`, mengekstrak DTB, lalu menjalankan generator Unisoc untuk menyusun device tree TWRP awal.
@@ -16,7 +16,7 @@ Jangan commit image firmware stock ke source repository.
 
 ## Jalur manual
 
-Jika aset sudah ada di GitHub Releases, workflow [OrangeFox stock analysis](https://github.com/nulhoerinzidan-bot/Build-orangefox/actions/workflows/analyze-stock.yml) juga dapat dijalankan melalui **Run workflow** dengan mengisi URL GitHub untuk `boot.img`, `vendor_boot.img`, dan (opsional) `dtb.img`.
+Jika aset sudah ada di GitHub Releases, workflow [OrangeFox stock analysis](https://github.com/nulhoerinzidan-bot/Build-orangefox/actions/workflows/analyze-stock.yml) juga dapat dijalankan melalui **Run workflow** dengan mengisi URL GitHub untuk `boot.img`, `vendor_boot.img`, serta (opsional) `dtb.img` dan `dtbo.img`.
 
 ## Device facts recorded
 
@@ -31,9 +31,9 @@ Jika aset sudah ada di GitHub Releases, workflow [OrangeFox stock analysis](http
 - [x] GitHub Pages menjadi antarmuka proyek.
 - [x] GitHub Release yang diterbitkan dapat memicu analisis firmware secara otomatis.
 - [x] Workflow manual berbasis URL tetap tersedia.
-- [x] Analisis boot/vendor_boot, ekstraksi DTB embedded, input DTB opsional, dan artifact Actions.
+- [x] Analisis boot/vendor_boot, ekstraksi DTB embedded, inventaris ramdisk boot/vendor, input DTB/DTBO opsional, dan artifact Actions.
 - [x] Integrasi generator device tree Unisoc dari `vendor_boot` pada commit upstream yang dipin.
-- [x] Adaptasi terbatas untuk menghapus referensi SPL `mmcblk0boot0/1` khusus eMMC yang tidak cocok dengan bukti UFS; file asli generator disimpan di artifact.
+- [x] Adaptasi terbatas untuk membuang fstab/force_ro eMMC dan mempertahankan helper SPL stock berbasis sysfs UFS dengan fallback eMMC dinonaktifkan.
 - [x] Audit statis DTB, ELF/arsitektur dan vermagic modul, kelengkapan `modules.load.recovery`, ukuran `vendor_boot`, dan fragment RECOVERY.
 - [ ] Kompilasi OrangeFox penuh di GitHub Actions.
 - [ ] Review seluruh fstab/by-name, mapping UFS slot-aware, dan adaptasi device tree TWRP agar cocok dengan OrangeFox.
