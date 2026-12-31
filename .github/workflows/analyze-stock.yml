@@ -90,15 +90,35 @@ jobs:
             --manufacturer ADVAN \
             --codename sketsa3 \
             --output work/device-tree/generated
-          test -d work/device-tree/generated
-          find work/device-tree/generated -maxdepth 5 -type f -print | sort
+          TREE="work/device-tree/generated/ADVAN/sketsa3"
+          test -s "$TREE/BoardConfig.mk"
+          test -s "$TREE/AndroidProducts.mk"
+          test -s "$TREE/device.mk"
+          test -s "$TREE/twrp_sketsa3.mk"
+          test -s "$TREE/prebuilt/dtb.img"
+          test -d "$TREE/recovery/root"
+          find "$TREE" -type f -printf '%P\\n' | sort > work/device-tree/FILE-MANIFEST.txt
+          {
+            echo "Generated tree: $TREE"
+            echo "Manufacturer: ADVAN"
+            echo "Codename: sketsa3"
+            echo "Input: stock vendor_boot.img"
+            echo "Tree file count: $(wc -l < work/device-tree/FILE-MANIFEST.txt)"
+            echo
+            echo "Key BoardConfig values:"
+            grep -E '^(BOARD_USES_SPRD_HARDWARE|TARGET_BOOT_HEADER_VERSION|BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE|BOARD_KERNEL_CMDLINE|TARGET_RECOVERY_FSTAB)' "$TREE/BoardConfig.mk" || true
+            echo
+            echo "Generated product README:"
+            sed -n '1,180p' "$TREE/README.md"
+          } > work/device-tree/GENERATION-REPORT.txt
           cat > work/device-tree/GENERATION-STATUS.txt <<'EOF'
-          Generated from the stock ADVAN Sketsa 3 vendor_boot.img.
-          This is a preliminary TWRP-compatible device tree, not a validated OrangeFox tree.
+          Device tree generation completed and required output files were found.
+          This is a preliminary TWRP-compatible tree, not a validated OrangeFox tree.
           Review BoardConfig, fstab, ramdisk contents, DTB, kernel/module pairing,
-          and vendor_boot recovery integration before attempting any device build.
+          source patches, and vendor_boot recovery integration before any device build.
           No recovery image is produced by this workflow.
           EOF
+          find "$TREE" -maxdepth 5 -type f -print | sort
 
       - name: Upload stock analysis and generated preliminary device tree
         uses: actions/upload-artifact@v4
