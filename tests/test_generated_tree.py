@@ -63,6 +63,9 @@ class GeneratedTreeTests(unittest.TestCase):
             self.assertEqual(first["twrp_fstab_lines_removed"], 1)
             self.assertEqual(first["recovery_fstab_lines_removed"], 1)
             self.assertEqual(first["force_ro_commands_disabled"], 1)
+            self.assertEqual(first["physical_recovery_partition_size_removed"], 1)
+            self.assertNotIn("BOARD_RECOVERYIMAGE_PARTITION_SIZE", (tree / "BoardConfig.mk").read_text())
+            self.assertTrue((backups / "BoardConfig.mk.orig").is_file())
             self.assertEqual(first["missing_spl_service_lines_removed"], 5)
             self.assertTrue((backups / "twrp.fstab.orig").is_file())
             self.assertNotIn("mmcblk0boot", (tree / "recovery/root/system/etc/twrp.fstab").read_text())
@@ -101,6 +104,7 @@ class GeneratedTreeTests(unittest.TestCase):
             self.assertNotIn("mmcblk0boot", content)
             self.assertIn("start create_splloader_dual_slot_byname_path", init)
             self.assertTrue((root / "backup/create_splloader.stock.orig").is_file())
+            self.assertNotIn("BOARD_RECOVERYIMAGE_PARTITION_SIZE", (tree / "BoardConfig.mk").read_text())
             self.assertEqual(sum(adapt.apply(tree, root / "backup", root / "patches.md", stock).values()), 0)
 
     def test_audit_flags_unadapted_eMMC_boot_luns(self):
@@ -120,7 +124,7 @@ class GeneratedTreeTests(unittest.TestCase):
             self.assertTrue(result["dtb"]["valid"])
             self.assertEqual(result["modules"]["count"], 1)
             self.assertFalse(result["vendor_boot"]["has_recovery_fragment"])
-            self.assertTrue(any(level == "REVIEW" and "BOARD_RECOVERYIMAGE_PARTITION_SIZE" in msg for level, msg in result["issues"]))
+            self.assertTrue(any(level == "PASS" and "tidak ada ukuran partisi recovery fisik" in msg for level, msg in result["issues"]))
             self.assertTrue(any(level == "PASS" and "recovery ramdisk" in msg for level, msg in result["issues"]))
             self.assertTrue(any(level == "WARN" and "RECOVERY" in msg for level, msg in result["issues"]))
 
