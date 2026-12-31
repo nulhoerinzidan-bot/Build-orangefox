@@ -9,6 +9,8 @@ on:
       - "scripts/prepare_firmware_inputs.py"
       - "scripts/adapt_generated_tree.py"
       - "scripts/audit_generated_tree.py"
+      - "scripts/extract_boot_ramdisk.py"
+      - "scripts/extract_vendor_ramdisk.py"
   release:
     types: [published]
   workflow_dispatch:
@@ -22,7 +24,11 @@ on:
         required: true
         type: string
       dtb_url:
-        description: "URL partisi DTB terpisah (opsional; kosongkan jika tidak ada)"
+        description: "URL partisi DTB dasar terpisah (opsional)"
+        required: false
+        type: string
+      dtbo_url:
+        description: "URL dtbo.img untuk overlay panel/touch (opsional)"
         required: false
         type: string
 
@@ -53,6 +59,7 @@ jobs:
           BOOT_URL: ${{ inputs.boot_url }}
           VENDOR_BOOT_URL: ${{ inputs.vendor_boot_url }}
           DTB_URL: ${{ inputs.dtb_url }}
+          DTBO_URL: ${{ inputs.dtbo_url }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/prepare_firmware_inputs.py
@@ -62,11 +69,13 @@ jobs:
           BOOT_URL: ${{ steps.firmware.outputs.boot_url }}
           VENDOR_BOOT_URL: ${{ steps.firmware.outputs.vendor_boot_url }}
           DTB_URL: ${{ steps.firmware.outputs.dtb_url }}
+          DTBO_URL: ${{ steps.firmware.outputs.dtbo_url }}
         run: |
           python scripts/analyze_stock.py \
             --boot-url "$BOOT_URL" \
             --vendor-boot-url "$VENDOR_BOOT_URL" \
-            --dtb-url "$DTB_URL"
+            --dtb-url "$DTB_URL" \
+            --dtbo-url "$DTBO_URL"
 
       - name: Decompile discovered DTB files
         run: |
