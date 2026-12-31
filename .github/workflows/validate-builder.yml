@@ -33,7 +33,7 @@ jobs:
           python-version: "3.12"
       - name: Validate Python pipeline and tests
         run: |
-          python -m py_compile scripts/analyze_stock.py scripts/prepare_firmware_inputs.py scripts/adapt_generated_tree.py scripts/audit_generated_tree.py scripts/extract_boot_ramdisk.py scripts/extract_vendor_ramdisk.py scripts/audit_dtbo_overlays.py tests/test_analyze_stock.py tests/test_generated_tree.py tests/test_boot_ramdisk.py tests/test_vendor_ramdisk.py tests/test_dtbo_audit.py
+          python -m py_compile scripts/analyze_stock.py scripts/prepare_firmware_inputs.py scripts/adapt_generated_tree.py scripts/audit_generated_tree.py scripts/extract_boot_ramdisk.py scripts/extract_vendor_ramdisk.py scripts/audit_dtbo_overlays.py scripts/audit_partition_map.py tests/test_partition_map.py tests/test_analyze_stock.py tests/test_generated_tree.py tests/test_boot_ramdisk.py tests/test_vendor_ramdisk.py tests/test_dtbo_audit.py
           python -m unittest discover -s tests -v
       - name: Check GitHub-only landing page
         run: |
