@@ -94,6 +94,15 @@ jobs:
             --output work/analysis/boot_ramdisk
           cat work/analysis/boot_ramdisk/REPORT.md
 
+      - name: Extract and inspect stock PLATFORM vendor ramdisk
+        run: |
+          FRAGMENT="$(find work/analysis/vendor_ramdisk_fragments -maxdepth 1 -type f -name 'fragment_00_platform_*.bin' -print -quit)"
+          test -n "$FRAGMENT"
+          python scripts/extract_vendor_ramdisk.py \
+            --fragment "$FRAGMENT" \
+            --output work/analysis/vendor_ramdisk
+          cat work/analysis/vendor_ramdisk/REPORT.md
+
       - name: Fetch reviewed Unisoc generator at pinned commit
         run: |
           git clone https://github.com/OneLast-arch/twrpdtgen-sprd.git /tmp/twrpdtgen-sprd
