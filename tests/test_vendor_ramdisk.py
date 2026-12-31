@@ -2,8 +2,10 @@ import importlib.util
 import pathlib
 import tempfile
 import unittest
+import sys
 
 SCRIPT=pathlib.Path(__file__).resolve().parents[1]/"scripts"/"extract_vendor_ramdisk.py"
+sys.path.insert(0,str(SCRIPT.parent))
 SPEC=importlib.util.spec_from_file_location("vendor_ramdisk_extract",SCRIPT)
 mod=importlib.util.module_from_spec(SPEC); assert SPEC and SPEC.loader; SPEC.loader.exec_module(mod)
 
