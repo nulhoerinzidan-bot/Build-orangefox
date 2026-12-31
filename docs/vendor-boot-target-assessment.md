@@ -18,7 +18,7 @@ Terminology matters:
 - The supplied partition map has no dedicated `recovery`, `recovery_a`, or `recovery_b` partition.
 - The device is A/B, with slot `_a` active at the last read-only check.
 - The vendor boot image contains stock vendor ramdisk content and a vendor ramdisk table.
-- The stock vendor ramdisk includes recovery-related module metadata and the ELAN touchscreen module.
+- The stock PLATFORM ramdisk includes `init.recovery.common.rc`, a `ro.bootmode=recovery` trigger, recovery module metadata, the ELAN touchscreen module, and a UFS-aware SPL alias helper.
 - The stock `init_boot` dump supplied for analysis was zero-filled; this alone does not establish the bootloader's recovery selection behavior.
 
 ## Platform behavior relevant to the decision
@@ -47,10 +47,10 @@ Accordingly:
 
 ## Remaining validation gates
 
-1. Identify the stock recovery boot path from the stock `boot_a` ramdisk and available boot metadata; the vendor_boot table itself has no RECOVERY fragment.
+1. Reconcile the evidence that stock `boot.img` contains only the init executable/build.prop while the vendor_boot PLATFORM fragment contains `init.recovery.common.rc` and a `ro.bootmode=recovery` trigger. The vendor_boot table itself still has no RECOVERY fragment, so bootloader fragment selection remains unproven.
 2. Establish whether the bootloader has a recovery boot mode that selects a RECOVERY-type vendor ramdisk fragment if one is introduced, or whether stock recovery is supplied by another component.
 3. Reconcile the live `ro.boot.dtbo_idx=1` value with the earlier DTBO metadata interpretation before relying on panel or touch overlay assumptions.
-4. Determine which stock PLATFORM ramdisk resources and modules must remain available alongside any OrangeFox recovery ramdisk.
+4. Preserve the stock PLATFORM ramdisk's recovery init logic, UFS SPL alias helper, required firmware resources, and matching kernel modules alongside any OrangeFox recovery ramdisk.
 5. Verify the correct OrangeFox source branch and build integration against the actual boot image layout.
 6. Only then create the device-specific build files and run a controlled compile plus static image inspection.
 
