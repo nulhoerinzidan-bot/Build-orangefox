@@ -387,11 +387,13 @@ def main() -> None:
     parser.add_argument("--boot-url", required=True)
     parser.add_argument("--vendor-boot-url", required=True)
     parser.add_argument("--dtb-url", default="")
+    parser.add_argument("--dtbo-url", default="")
     args = parser.parse_args()
 
     boot_path = download(args.boot_url, STOCK / "boot.img", True)
     vendor_path = download(args.vendor_boot_url, STOCK / "vendor_boot.img", True)
     separate_path = download(args.dtb_url, STOCK / "dtb.img", False)
+    dtbo_path = download(args.dtbo_url, STOCK / "dtbo.img", False)
 
     boot_data = boot_path.read_bytes()
     vendor_data = vendor_path.read_bytes()
@@ -401,6 +403,7 @@ def main() -> None:
         "vendor_boot": {},
         "embedded_dtb": [],
         "separate_dtb": [],
+        "separate_dtbo": [],
     }
     report["vendor_boot"], report["embedded_dtb"] = inspect_vendor_boot(
         vendor_data, OUT
@@ -413,6 +416,15 @@ def main() -> None:
             OUT,
             "separate_dtb",
             strict=False,
+        )
+
+    if dtbo_path:
+        report["separate_dtbo"] = extract_dtb_payload(
+            dtbo_path.read_bytes(),
+            "Partisi DTBO overlay",
+            OUT,
+            "dtbo_overlay",
+            strict=True,
         )
 
     if not report["embedded_dtb"] and not report["separate_dtb"]:
