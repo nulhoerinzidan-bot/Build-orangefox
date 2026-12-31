@@ -33,11 +33,13 @@ Jika aset sudah ada di GitHub Releases, workflow [OrangeFox stock analysis](http
 - [x] Workflow manual berbasis URL tetap tersedia.
 - [x] Analisis boot/vendor_boot, ekstraksi DTB embedded, input DTB opsional, dan artifact Actions.
 - [x] Integrasi generator device tree Unisoc dari `vendor_boot` pada commit upstream yang dipin.
+- [x] Adaptasi terbatas untuk menghapus referensi SPL `mmcblk0boot0/1` khusus eMMC yang tidak cocok dengan bukti UFS; file asli generator disimpan di artifact.
+- [x] Audit statis DTB, ELF/arsitektur dan vermagic modul, kelengkapan `modules.load.recovery`, ukuran `vendor_boot`, dan fragment RECOVERY.
 - [ ] Kompilasi OrangeFox penuh di GitHub Actions.
-- [ ] Review dan adaptasi device tree TWRP hasil generator agar cocok dengan OrangeFox.
+- [ ] Review seluruh fstab/by-name, mapping UFS slot-aware, dan adaptasi device tree TWRP agar cocok dengan OrangeFox.
 - [ ] Validasi final target image dan kompatibilitas boot flow.
 
-**Penting:** workflow yang tersedia saat ini adalah tahap analisis stock image, bukan klaim bahwa recovery sudah berhasil dikompilasi. Generator menghasilkan kerangka device tree TWRP dari stock `vendor_boot`, tetapi hasilnya belum divalidasi dan bukan otomatis device tree OrangeFox siap build. DTB/DTS tidak menggantikan `BoardConfig.mk`, `device.mk`, product makefiles, fstab, dan konfigurasi recovery lainnya. Target `vendor_boot` juga belum terbukti kompatibel dengan alur boot perangkat.
+**Penting:** workflow saat ini adalah tahap analisis stock image, bukan klaim bahwa recovery sudah berhasil dikompilasi. Generator menghasilkan kerangka device tree TWRP dari stock `vendor_boot`; workflow kemudian menjalankan adaptasi UFS yang terbatas dan audit statis. Referensi perangkat eksplisit `/dev/block/mmcblk0boot0/1` dan perintah `force_ro` terkait dinonaktifkan, sedangkan jalur SPL pengganti tidak ditebak. Label tipe filesystem `emmc` di fstab tidak otomatis menunjukkan media internal eMMC. Entri fstab lainnya, mapping slot-aware, kompatibilitas OrangeFox, serta alur recovery `vendor_boot` tetap belum tervalidasi. Lihat `DEVICE-AUDIT.md` dan `DEVICE-TREE-PATCHES.md` di artifact Actions.
 
 ## Referensi dan dokumentasi
 
