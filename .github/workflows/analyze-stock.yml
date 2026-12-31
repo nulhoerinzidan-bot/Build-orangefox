@@ -85,7 +85,14 @@ jobs:
       - name: Install Unisoc device-tree generator dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cpio lz4 git
+          sudo apt-get install -y cpio lz4 zstd git
+
+      - name: Extract and inspect stock boot ramdisk
+        run: |
+          python scripts/extract_boot_ramdisk.py \
+            --boot work/stock/boot.img \
+            --output work/analysis/boot_ramdisk
+          cat work/analysis/boot_ramdisk/REPORT.md
 
       - name: Fetch reviewed Unisoc generator at pinned commit
         run: |
