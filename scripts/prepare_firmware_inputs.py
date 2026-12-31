@@ -6,6 +6,9 @@ import json
 import os
 import sys
 import urllib.parse
+import urllib.request
+import urllib.error
+import re
 from pathlib import Path
 
 ALLOWED_HOSTS = {
@@ -75,7 +78,38 @@ def release_asset_urls(event: dict) -> dict[str, str]:
     return result
 
 
+def latest_release_asset_urls(environ: dict[str, str]) -> dict[str, str]:
+    repository = (environ.get("GITHUB_REPOSITORY") or "").strip()
+    token = (environ.get("GITHUB_TOKEN") or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+        raise ValueError("GITHUB_REPOSITORY tidak valid untuk membaca release terbaru.")
+    if not token:
+        raise ValueError("GITHUB_TOKEN tidak tersedia untuk membaca release terbaru.")
+
+    url = f"https://api.github.com/repos/{repository}/releases/latest"
+    request = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {token}",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "Build-orangefox-Actions/1.0",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            release = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise ValueError(f"Gagal membaca GitHub Release terbaru: HTTP {exc.code}") from exc
+    except urllib.error.URLError as exc:
+        raise ValueError(f"Gagal menghubungi GitHub API: {exc.reason}") from exc
+    return release_asset_urls({"release": release})
+
+
 def prepare_urls(event_name: str, event_path: str, environ: dict[str, str]) -> dict[str, str]:
+    if event_name == "push":
+        return latest_release_asset_urls(environ)
+
     if event_name == "release":
         if not event_path:
             raise ValueError("GITHUB_EVENT_PATH tidak tersedia untuk event release.")
