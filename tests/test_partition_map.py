@@ -23,6 +23,16 @@ class PartitionAuditTests(unittest.TestCase):
             self.assertEqual(result["info_count"],1)
             self.assertIn("logical partition",result["findings"][0][1])
 
+    def test_first_stage_fstab_logical_source_is_info(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=pathlib.Path(d)
+            xml=root/"p.xml"; xml.write_text("<Partitions><Partition id='super'/></Partitions>")
+            fstab=root/"fstab.ums9230_1h10"
+            fstab.write_text("vendor /vendor erofs ro wait,logical,first_stage_mount,slotselect\\n")
+            result=mod.audit(xml,[fstab])
+            self.assertEqual(result["review_count"],0)
+            self.assertEqual(result["info_count"],1)
+            self.assertEqual(result["rows"][0]["name"],"vendor")
     def test_unslotted_pair_needs_review(self):
         with tempfile.TemporaryDirectory() as d:
             root=pathlib.Path(d); xml=root/"p.xml"; xml.write_text("<Partitions><Partition id='nv_a'/><Partition id='nv_b'/></Partitions>")
