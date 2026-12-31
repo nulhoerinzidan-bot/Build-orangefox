@@ -41,7 +41,7 @@ def disable_force_ro(lines):
     for line in lines:
         if FORCE_RO_RE.search(line) and not line.lstrip().startswith("#"):
             ending = "\n" if line.endswith("\n") else ""
-            output.append("    # Disabled for UFS target; original: " + line.strip() + ending)
+            output.append("    # Disabled: UFS target; original: " + line.strip() + ending)
             changed += 1
         else:
             output.append(line)
