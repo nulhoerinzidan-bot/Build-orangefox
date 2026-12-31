@@ -71,6 +71,38 @@ class GeneratedTreeTests(unittest.TestCase):
             self.assertIn("# Disabled:", init)
             self.assertEqual(sum(adapt.apply(tree, backups, report).values()), 0)
 
+
+    def test_stock_ufs_spl_helper_is_copied_and_eMMC_fallback_is_removed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            tree = self.make_tree(root)
+            stock = root / "stock-vendor-ramdisk"
+            helper = stock / "system/bin/create_splloader_dual_slot_byname_path.sh"
+            helper.parent.mkdir(parents=True)
+            helper.write_text(
+                '#!/system/bin/sh\\n'
+                'spl_a="0:0:0:1/block"\\n'
+                'spl_b="0:0:0:2/block"\\n'
+                'if [ -e /sys/class/block/sda ]; then\\n'
+                '  echo ufs\\n'
+                '  else\\n'
+                '    ln -s /dev/block/mmcblk0boot0 /dev/block/by-name/spl_a\\n'
+                '    ln -s /dev/block/mmcblk0boot1 /dev/block/by-name/spl_b\\n'
+                '  fi\\n'
+            )
+            summary = adapt.apply(tree, root / "backup", root / "patches.md", stock)
+            installed = tree / "recovery/root/system/bin/create_splloader_dual_slot_byname_path.sh"
+            content = installed.read_text()
+            init = (tree / "recovery/root/init.recovery.common.rc").read_text()
+            self.assertEqual(summary["stock_spl_helper_copied"], 1)
+            self.assertEqual(summary["eMMC_fallback_disabled_in_spl_helper"], 1)
+            self.assertIn('spl_a="0:0:0:1/block"', content)
+            self.assertIn('spl_b="0:0:0:2/block"', content)
+            self.assertNotIn("mmcblk0boot", content)
+            self.assertIn("start create_splloader_dual_slot_byname_path", init)
+            self.assertTrue((root / "backup/create_splloader.stock.orig").is_file())
+            self.assertEqual(sum(adapt.apply(tree, root / "backup", root / "patches.md", stock).values()), 0)
+
     def test_audit_flags_unadapted_eMMC_boot_luns(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
