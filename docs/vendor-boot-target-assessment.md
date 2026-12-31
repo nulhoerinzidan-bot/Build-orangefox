@@ -59,6 +59,6 @@ Accordingly:
 
 **Selected target direction: vendor_boot-as-recovery.**
 **Compatibility: not yet proven.** The uploaded stock vendor_boot images have only one PLATFORM ramdisk entry and no RECOVERY entry.
-**Build-ready device tree: not yet available.**
+**Generated device tree: automated extraction/generation is now wired into the stock-analysis workflow using a pinned Unisoc-aware TWRP generator; output still requires review and OrangeFox adaptation.**
 **Compiled OrangeFox image: not yet produced.**
 **No device partition has been modified.**
