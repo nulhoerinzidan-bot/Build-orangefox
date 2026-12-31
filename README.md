@@ -9,7 +9,8 @@ Proyek ini menggunakan **GitHub Pages sebagai antarmuka** dan **GitHub Actions s
 3. `dtb.img` boleh ditambahkan sebagai input opsional. Jika tidak ada, workflow akan mencoba mengekstrak DTB dari `vendor_boot.img`.
 4. Setelah semua aset selesai diunggah, terbitkan release.
 5. Event release yang diterbitkan otomatis menjalankan workflow **OrangeFox stock analysis**.
-6. Unduh laporan, DTB, dan DTS melalui **Actions → workflow run → Artifacts**.
+6. Workflow membedah `vendor_boot.img`, mengekstrak DTB, lalu menjalankan generator Unisoc untuk menyusun device tree TWRP awal.
+7. Unduh laporan, DTB/DTS, dan hasil device tree melalui **Actions → workflow run → Artifacts**.
 
 Jangan commit image firmware stock ke source repository.
 
@@ -31,11 +32,12 @@ Jika aset sudah ada di GitHub Releases, workflow [OrangeFox stock analysis](http
 - [x] GitHub Release yang diterbitkan dapat memicu analisis firmware secara otomatis.
 - [x] Workflow manual berbasis URL tetap tersedia.
 - [x] Analisis boot/vendor_boot, ekstraksi DTB embedded, input DTB opsional, dan artifact Actions.
+- [x] Integrasi generator device tree Unisoc dari `vendor_boot` pada commit upstream yang dipin.
 - [ ] Kompilasi OrangeFox penuh di GitHub Actions.
-- [ ] Device tree Android ADVAN Sketsa 3 yang tervalidasi.
+- [ ] Review dan adaptasi device tree TWRP hasil generator agar cocok dengan OrangeFox.
 - [ ] Validasi final target image dan kompatibilitas boot flow.
 
-**Penting:** workflow yang tersedia saat ini adalah tahap analisis stock image, bukan klaim bahwa recovery sudah berhasil dikompilasi. Belum ada device tree Android khusus Sketsa 3 yang terverifikasi siap build. DTB/DTS tidak menggantikan `BoardConfig.mk`, `device.mk`, product makefiles, fstab, dan konfigurasi recovery lainnya. Target `vendor_boot` juga belum terbukti kompatibel dengan alur boot perangkat.
+**Penting:** workflow yang tersedia saat ini adalah tahap analisis stock image, bukan klaim bahwa recovery sudah berhasil dikompilasi. Generator menghasilkan kerangka device tree TWRP dari stock `vendor_boot`, tetapi hasilnya belum divalidasi dan bukan otomatis device tree OrangeFox siap build. DTB/DTS tidak menggantikan `BoardConfig.mk`, `device.mk`, product makefiles, fstab, dan konfigurasi recovery lainnya. Target `vendor_boot` juga belum terbukti kompatibel dengan alur boot perangkat.
 
 ## Referensi dan dokumentasi
 
