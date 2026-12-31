@@ -40,7 +40,7 @@ def audit(xml_path, fstab_paths):
                 if status != "PASS":
                     findings.append((status, f"{fstab}:{lineno}: {name} — {reason}."))
             elif "/dev/block/mmcblk1p1" in stripped:
-                rows.append({"file":fstab.name,"line":lineno,"name":"mmcblk1p1","slotselect":False,"status":"REVIEW","reason":"external storage node is not listed in partition XML","line_text":stripped})
+                rows.append({"file":str(fstab),"line":lineno,"name":"mmcblk1p1","slotselect":False,"status":"REVIEW","reason":"external storage node is not listed in partition XML","line_text":stripped})
                 findings.append(("REVIEW", f"{fstab}:{lineno}: mmcblk1p1 — verify the card/storage node in recovery."))
     if has_recovery:
         findings.append(("INFO", "Partition XML lists a dedicated recovery partition."))
@@ -67,6 +67,7 @@ def main():
     p.add_argument("--partition-xml",required=True,type=pathlib.Path)
     p.add_argument("--recovery-fstab",required=True,type=pathlib.Path)
     p.add_argument("--twrp-fstab",required=True,type=pathlib.Path)
+    p.add_argument("--additional-fstab",action="append",default=[],type=pathlib.Path)
     p.add_argument("--report",required=True,type=pathlib.Path)
     p.add_argument("--json",required=True,type=pathlib.Path)
     a=p.parse_args()
