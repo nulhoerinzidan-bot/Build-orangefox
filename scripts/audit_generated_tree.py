@@ -10,7 +10,7 @@ import struct
 
 DTBO_MAGIC = 0xD7B7AB1E
 FDT_MAGIC = bytes.fromhex("d00dfeed")
-MODULE_SIG_MARKER = b"~Module signature appended~\\n"
+MODULE_SIG_MARKER = b"~Module signature appended~\n"
 SPL_HELPER = "/system/bin/create_splloader_dual_slot_byname_path.sh"
 
 def read_text(path):
