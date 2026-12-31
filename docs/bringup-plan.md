@@ -31,11 +31,11 @@ References:
 - OrangeFox build guide: https://wiki.orangefox.tech/dev/building
 - OrangeFox build variables: https://wiki.orangefox.tech/dev/build_vars
 
-For this device, the final target must remain **UNDECIDED** until the stock boot flow and vendor_boot ramdisk fragment layout are positively identified. Do not set `FOX_VENDOR_BOOT_RECOVERY=1` merely because vendor_boot exists or has header v4.
+The stock target has no dedicated recovery partition, uses a v4 vendor_boot, and exposes only a PLATFORM vendor ramdisk fragment. The generated template sets `TARGET_NO_RECOVERY := true`, both vendor_boot recovery flags, and also a `BOARD_RECOVERYIMAGE_PARTITION_SIZE` value; the new static audit now marks that size as REVIEW because it is not evidence of a physical recovery partition. The final target must remain **UNDECIDED** until the stock boot flow and bootloader selection behavior are positively identified. Do not set `FOX_VENDOR_BOOT_RECOVERY=1` merely because vendor_boot exists or has header v4.
 
 ## 3. OrangeFox branch choice
 
-Initial investigation should use the OrangeFox 12.1 manifest family as the conservative starting point for an Android 13-era device. This is a planning choice, not proof of compatibility. The OrangeFox wiki explicitly cautions against using its 14.x branch unless the device requires it and notes substantial build-space requirements.
+Initial investigation should use the OrangeFox `fox_12.1` manifest family as the conservative starting point for this Android 13-era device. The current official guide says Android 12+ ROMs use `fox_12.1` and calls for at least 45 GB of disk space. It reserves `fox_14.1` mainly for devices launched with Android 14+ and says it needs at least 85 GB. This remains a planning choice, not proof of compatibility.
 
 Official build overview: https://wiki.orangefox.tech/dev/building
 
@@ -122,7 +122,7 @@ A public device-information listing independently associates ADVAN_SKETSA3 with 
 
 ## 10. Next engineering gates
 
-The next real progress depends on obtaining reliable answers to these items from the stock artifacts—not on guessing a generic template:
+The initial generated tree and automated audit now exist. Latest audited run: `52908426360`; see the generated `DEVICE-AUDIT.md` and `DEVICE-TREE-PATCHES.md` in its artifact. The next engineering gates are still unresolved and must be answered from stock artifacts and a compatible build system—not by guessing:
 
 1. Identify the exact boot-time recovery arrangement (boot ramdisk vs vendor_boot recovery ramdisk) from the stock ramdisk layout and device boot flow.
 2. Resolve the `ro.boot.dtbo_idx=1` versus DTBO `bootargs_ext` index discrepancy.
