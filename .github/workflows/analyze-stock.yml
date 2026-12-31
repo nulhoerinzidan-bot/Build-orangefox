@@ -162,6 +162,8 @@ jobs:
             --partition-xml device-data/partition-map.xml \
             --recovery-fstab "$TREE/recovery/root/system/etc/recovery.fstab" \
             --twrp-fstab "$TREE/recovery/root/system/etc/twrp.fstab" \
+            --additional-fstab work/analysis/vendor_ramdisk/root/system/etc/recovery.fstab \
+            --additional-fstab work/analysis/vendor_ramdisk/root/system/etc/recovery.tmpfsdata.fstab \
             --report work/device-tree/PARTITION-FSTAB-AUDIT.md \
             --json work/device-tree/partition-fstab-audit.json
           find "$TREE" -type f -printf '%P\n' | sort > work/device-tree/FILE-MANIFEST.txt
