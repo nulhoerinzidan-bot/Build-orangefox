@@ -43,7 +43,8 @@ class GeneratedTreeTests(unittest.TestCase):
             "    start create_splloader_dual_slot_byname_path\n"
             "    write /sys/block/mmcblk0boot0/force_ro 0\n\non boot\n")
         module = (b"\x7fELF" + bytes([2]) + bytes(13) + struct.pack("<H", 183) + bytes(40)
-                  + b"vermagic=5.4.210 SMP preempt mod_unload modversions aarch64\x00")
+                  + b"vermagic=5.4.210 SMP preempt mod_unload modversions aarch64\x00"
+                  + b"~Module signature appended~\n")
         (tree / "recovery/root/lib/modules/a.ko").write_bytes(module)
         (tree / "recovery/root/lib/modules/modules.load.recovery").write_text("a.ko\n")
         (tree / "prebuilt/dtb.img").write_bytes(make_dtb_table())
@@ -123,6 +124,8 @@ class GeneratedTreeTests(unittest.TestCase):
             self.assertFalse(result["has_errors"])
             self.assertTrue(result["dtb"]["valid"])
             self.assertEqual(result["modules"]["count"], 1)
+            self.assertEqual(result["modules"]["signed_trailer_count"], 1)
+            self.assertTrue(any(level == "PASS" and "trailer tanda tangan" in msg for level, msg in result["issues"]))
             self.assertFalse(result["vendor_boot"]["has_recovery_fragment"])
             self.assertTrue(any(level == "PASS" and "tidak ada ukuran partisi recovery fisik" in msg for level, msg in result["issues"]))
             self.assertTrue(any(level == "PASS" and "recovery ramdisk" in msg for level, msg in result["issues"]))
