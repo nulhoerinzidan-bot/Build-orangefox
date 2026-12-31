@@ -250,3 +250,18 @@ The stock helper is now copied into the preliminary generated tree. The exact UF
 ### DTBO analysis input
 
 The analysis workflow accepts an optional asset named dtbo.img. It extracts each Android DT table overlay as a separate FDT/DTS for inspection. This allows the base DTB from vendor_boot to be examined alongside board-specific overlays, including the previously identified ELAN touchscreen overlay, without treating overlays as the base DTB.
+
+## Partition XML cross-check against generated fstab (2026-12-31)
+
+The 2,935-byte `partition_1797477273.xml` from `bootloader_pelengkap.zip` is byte-identical across all 11 partition XML files in that archive (SHA-256 `c6a1360e42d659ab01ce7000a0e478ff7c35ec44aee47906d0644a6937209925`). The checked-in copy is `device-data/partition-map.xml` so every Actions run can compare generated block references against the source partition IDs.
+
+The XML contains 69 partition IDs and no `recovery`, `recovery_a`, or `recovery_b` partition.
+
+A direct cross-check of the generated recovery fstab found:
+
+- `recovery.fstab`: 27 references accepted by exact-name or valid `_a`/`_b` plus `slotselect` matching; 5 need review.
+- `twrp.fstab`: 28 references accepted; 5 need review.
+- The five review items are `l_cdsp`, `wcnmodem`, `gnssmodem` (not present in the XML) and `l_fixnv1`, `l_fixnv2` (the XML has `_a` and `_b` variants, but generated fstab lines lack `slotselect`).
+- `/dev/block/mmcblk1p1` for external storage is independently marked for runtime-node verification.
+
+The workflow now generates `PARTITION-FSTAB-AUDIT.md` and `partition-fstab-audit.json`. These five entries are deliberately left unchanged: the XML shows they are unverified, but does not prove what aliases or storage nodes the recovery environment creates. No replacement names or slot policy are guessed.
