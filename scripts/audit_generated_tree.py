@@ -140,7 +140,9 @@ def audit_tree(tree, analysis_path=None, expected_kernel=None):
     no_recovery = (assignment(board, "TARGET_NO_RECOVERY") or "").lower() == "true"
     recovery_size = assignment(board, "BOARD_RECOVERYIMAGE_PARTITION_SIZE")
     if no_recovery and recovery_size:
-        issues.append(("REVIEW", f"TARGET_NO_RECOVERY=true tetapi BOARD_RECOVERYIMAGE_PARTITION_SIZE={recovery_size} masih diisi; pastikan nilai template ini tidak dianggap ukuran partisi recovery fisik pada target vendor_boot."))
+        issues.append(("REVIEW", f"TARGET_NO_RECOVERY=true tetapi BOARD_RECOVERYIMAGE_PARTITION_SIZE={recovery_size} masih diisi; hapus nilai template partisi recovery fisik."))
+    elif no_recovery and not recovery_size:
+        issues.append(("PASS", "TARGET_NO_RECOVERY=true dan tidak ada ukuran partisi recovery fisik di BoardConfig."))
     include_recovery = (assignment(board, "BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT") or "").lower() == "true"
     move_resources = (assignment(board, "BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT") or "").lower() == "true"
     if include_recovery and move_resources:
