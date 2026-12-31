@@ -187,3 +187,37 @@ The live UFS `/dev/block/by-name` symlinks confirm the GPT naming and partition 
 | `vbmeta_a/b` | `/dev/block/sda49`, `/dev/block/sda50` |
 
 This confirms UFS by-name paths and active slot A. It does not by itself validate a recovery fstab or the exact DTBO overlay selected. The live `dtbo_idx=1` discrepancy must be resolved against the raw DTBO headers/bootloader convention before using any overlay-specific panel or touch data.
+
+## Generated artifact audit and UFS review (2026-12-31)
+
+The first successful GitHub Actions generation was run `52906706478` using the published slot-A `boot.img` and `vendor_boot.img`. The artifact was downloaded and inspected separately from the green workflow status.
+
+Observed generated-tree properties:
+
+- `prebuilt/dtb.img` is an Android DT table, 122,294 bytes, containing one FDT entry of 122,230 bytes.
+- `BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE` is 104,857,600 bytes, matching the supplied 100 MiB stock vendor_boot image.
+- The generated recovery root contains 146 kernel modules; all 146 entries in `modules.load.recovery` have corresponding files.
+- All 146 modules are ELF64/AArch64 and have `vermagic` matching Linux 5.4.210.
+- The stock vendor_boot table contains one PLATFORM fragment and no RECOVERY fragment.
+
+### Generator output that needs UFS-specific treatment
+
+The unmodified generated files contained explicit `/dev/block/mmcblk0boot0` and `/dev/block/mmcblk0boot1` SPL paths in both `twrp.fstab` and `recovery.fstab`, as well as two `force_ro` writes to the matching eMMC sysfs nodes. The generated init file also referenced an SPL helper script that was absent from the recovery root.
+
+The workflow now runs a narrowly-scoped adaptation after generation:
+
+- Remove only fstab lines that explicitly point to `mmcblk0boot0/1`.
+- Comment out the corresponding `force_ro` writes.
+- Remove the init service/start stanza for the absent SPL helper.
+- Preserve the unmodified generator files under `generator-originals/` in the Actions artifact.
+- Do not invent replacement SPL paths. The known `spl_a` and `spl_b` UFS nodes require complete, slot-aware mapping before an fstab entry is added.
+
+Important distinction: an fstab filesystem/type label such as `emmc` is not, by itself, proof that the tablet uses eMMC for internal storage. The adaptation targets only explicit `mmcblk0boot*` device paths and sysfs commands tied to those nodes.
+
+The generated fstab also contains `/dev/block/mmcblk1p1` for external storage; this remains a REVIEW item. Other `/dev/block/by-name` entries must still be checked against the recovery environment and slot behavior.
+
+### Automated checks now included
+
+Each new stock-analysis run now creates `DEVICE-TREE-PATCHES.md` (UFS-specific edits and counts), `DEVICE-AUDIT.md` (static DTB, module, module-load, fstab, vendor_boot-size, and ramdisk-fragment findings), and `generator-originals/` (copies of generator files changed by the adaptation).
+
+These reports provide static evidence only. They do not prove that the bootloader selects a recovery ramdisk, that OrangeFox can compile from this tree, or that any output image is bootable. Because stock vendor_boot has no RECOVERY fragment, the target packaging/boot flow remains unresolved. No recovery image is generated or installed by this workflow.
