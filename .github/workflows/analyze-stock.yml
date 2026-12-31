@@ -32,10 +32,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -97,6 +97,16 @@ jobs:
           test -s "$TREE/twrp_sketsa3.mk"
           test -s "$TREE/prebuilt/dtb.img"
           test -d "$TREE/recovery/root"
+
+          python scripts/adapt_generated_tree.py \
+            --tree "$TREE" \
+            --backup-dir work/device-tree/generator-originals \
+            --report work/device-tree/DEVICE-TREE-PATCHES.md
+          python scripts/audit_generated_tree.py \
+            --tree "$TREE" \
+            --analysis work/analysis/stock-analysis.json \
+            --expected-kernel-version 5.4.210 \
+            --report work/device-tree/DEVICE-AUDIT.md
           find "$TREE" -type f -printf '%P\n' | sort > work/device-tree/FILE-MANIFEST.txt
           {
             echo "Generated tree: $TREE"
@@ -114,14 +124,15 @@ jobs:
           cat > work/device-tree/GENERATION-STATUS.txt <<'EOF'
           Device tree generation completed and required output files were found.
           This is a preliminary TWRP-compatible tree, not a validated OrangeFox tree.
-          Review BoardConfig, fstab, ramdisk contents, DTB, kernel/module pairing,
-          source patches, and vendor_boot recovery integration before any device build.
-          No recovery image is produced by this workflow.
+          A narrow UFS review disabled only unsupported eMMC boot-LUN paths and preserved originals.
+          Read DEVICE-TREE-PATCHES.md and DEVICE-AUDIT.md; remaining fstab paths still need validation.
+          Stock vendor_boot has no RECOVERY fragment; bootloader recovery selection is unproven.
+          No OrangeFox build or recovery image is produced by this workflow.
           EOF
           find "$TREE" -maxdepth 5 -type f -print | sort
 
       - name: Upload stock analysis and generated preliminary device tree
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: advan-sketsa3-stock-analysis
           path: |
