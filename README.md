@@ -36,6 +36,7 @@ Jika aset sudah ada di GitHub Releases, workflow [OrangeFox stock analysis](http
 - [x] Adaptasi terbatas untuk membuang fstab/force_ro eMMC dan mempertahankan helper SPL stock berbasis sysfs UFS dengan fallback eMMC dinonaktifkan.
 - [x] Audit statis DTB, ELF/arsitektur, vermagic dan trailer tanda tangan modul, kelengkapan `modules.load.recovery`, ukuran `vendor_boot`, dan fragment RECOVERY.
 - [x] Audit DTBO opsional untuk board-compatible, ELAN touchscreen, dan panel JD9365.
+- [x] Audit nama partisi fstab terhadap 69 ID pada partition XML stock, termasuk pemeriksaan pasangan slot _a/_b.
 - [ ] Kompilasi OrangeFox penuh di GitHub Actions.
 - [ ] Review seluruh fstab/by-name, mapping UFS slot-aware, dan adaptasi device tree TWRP agar cocok dengan OrangeFox.
 - [ ] Validasi final target image dan kompatibilitas boot flow.
@@ -47,6 +48,7 @@ Jika aset sudah ada di GitHub Releases, workflow [OrangeFox stock analysis](http
 - [Device bring-up plan](docs/bringup-plan.md)
 - [Stock image analysis](docs/stock-image-analysis.md)
 - [DTBO overlay analysis](docs/dtbo-overlay-analysis.md)
+- Partition-map audit details are recorded in [Stock image analysis](docs/stock-image-analysis.md).
 - [Vendor boot target assessment](docs/vendor-boot-target-assessment.md)
 
 No flashing or partition-write workflow is included in this repository.
