@@ -184,6 +184,7 @@ class TestFirmwareReleaseInputs(unittest.TestCase):
         self.assertEqual(result["boot_url"], self.assets[0]["browser_download_url"])
         self.assertEqual(result["vendor_boot_url"], self.assets[1]["browser_download_url"])
         self.assertEqual(result["dtb_url"], "")
+        self.assertEqual(result["dtbo_url"], "")
 
     def test_release_accepts_optional_separate_dtb(self):
         assets = self.assets + [{
@@ -192,6 +193,14 @@ class TestFirmwareReleaseInputs(unittest.TestCase):
         }]
         result = firmware_inputs.release_asset_urls({"release": {"assets": assets}})
         self.assertTrue(result["dtb_url"].endswith("/dtb.img"))
+
+    def test_release_accepts_optional_dtbo_overlay(self):
+        assets = self.assets + [{
+            "name": "dtbo.img",
+            "browser_download_url": "https://github.com/example/project/releases/download/stock/dtbo.img",
+        }]
+        result = firmware_inputs.release_asset_urls({"release": {"assets": assets}})
+        self.assertTrue(result["dtbo_url"].endswith("/dtbo.img"))
 
     def test_release_rejects_missing_required_asset(self):
         with self.assertRaisesRegex(ValueError, "vendor_boot.img"):
@@ -222,9 +231,11 @@ class TestFirmwareReleaseInputs(unittest.TestCase):
                 "BOOT_URL": self.assets[0]["browser_download_url"],
                 "VENDOR_BOOT_URL": self.assets[1]["browser_download_url"],
                 "DTB_URL": "",
+                "DTBO_URL": "",
             },
         )
         self.assertEqual(result["dtb_url"], "")
+        self.assertEqual(result["dtbo_url"], "")
 
     def test_release_event_requires_release_payload(self):
         with self.assertRaisesRegex(ValueError, "objek release"):
@@ -235,6 +246,7 @@ class TestFirmwareReleaseInputs(unittest.TestCase):
             "boot_url": self.assets[0]["browser_download_url"],
             "vendor_boot_url": self.assets[1]["browser_download_url"],
             "dtb_url": "",
+            "dtbo_url": "",
         }
         with mock.patch.object(firmware_inputs, "latest_release_asset_urls", return_value=expected) as resolver:
             result = firmware_inputs.prepare_urls(
