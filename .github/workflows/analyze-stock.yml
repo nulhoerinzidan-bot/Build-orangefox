@@ -11,6 +11,7 @@ on:
       - "scripts/audit_generated_tree.py"
       - "scripts/extract_boot_ramdisk.py"
       - "scripts/extract_vendor_ramdisk.py"
+      - "scripts/audit_dtbo_overlays.py"
   release:
     types: [published]
   workflow_dispatch:
@@ -90,6 +91,18 @@ jobs:
               dtc -I dtb -O dts -o "${file%.dtb}.dts" "$file" || true
             done
           fi
+
+      - name: Audit optional DTBO overlays
+        run: |
+          python scripts/audit_dtbo_overlays.py \
+            --overlay-dir work/analysis \
+            --expected-index 1 \
+            --board-compatible "sprd,ums9230-1h10" \
+            --touch-compatible "elan,ektf" \
+            --panel-token "jd9365" \
+            --report work/analysis/DTBO-AUDIT.md \
+            --json work/analysis/dtbo-audit.json
+          cat work/analysis/DTBO-AUDIT.md
 
       - name: Install Unisoc device-tree generator dependencies
         run: |
