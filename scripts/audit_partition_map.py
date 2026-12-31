@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse, json, pathlib, re, xml.etree.ElementTree as ET
 
 BY_NAME = re.compile(r"/dev/block/by-name/([A-Za-z0-9_.-]+)")
+LOGICAL_PARTITIONS = {"system", "system_ext", "vendor", "product", "odm", "vendor_dlkm", "system_dlkm", "product_dlkm", "odm_dlkm"}
 
 def partition_ids(path):
     root = ET.parse(path).getroot()
@@ -25,7 +26,9 @@ def audit(xml_path, fstab_paths):
             if match:
                 name = match.group(1)
                 slotselect = "slotselect" in stripped.lower()
-                if name in ids:
+                if name in LOGICAL_PARTITIONS:
+                    status, reason = "INFO", "dynamic logical partition inside super; not a standalone physical partition ID"
+                elif name in ids:
                     status, reason = "PASS", "exact partition id is present in XML"
                 elif name + "_a" in ids and name + "_b" in ids:
                     if slotselect:
@@ -37,7 +40,7 @@ def audit(xml_path, fstab_paths):
                 else:
                     status, reason = "REVIEW", "name is absent from partition XML"
                 rows.append({"file":str(fstab),"line":lineno,"name":name,"slotselect":slotselect,"status":status,"reason":reason,"line_text":stripped})
-                if status != "PASS":
+                if status in ("REVIEW", "INFO"):
                     findings.append((status, f"{fstab}:{lineno}: {name} — {reason}."))
             elif "/dev/block/mmcblk1p1" in stripped:
                 rows.append({"file":str(fstab),"line":lineno,"name":"mmcblk1p1","slotselect":False,"status":"REVIEW","reason":"external storage node is not listed in partition XML","line_text":stripped})
@@ -47,13 +50,13 @@ def audit(xml_path, fstab_paths):
     else:
         findings.append(("PASS", "Partition XML has no recovery/recovery_a/recovery_b entry; the device has no dedicated recovery partition."))
     return {"partition_count":len(ids),"has_recovery_partition":has_recovery,"partition_ids":sorted(ids),"rows":rows,
-            "pass_count":sum(x["status"]=="PASS" for x in rows),"review_count":sum(x["status"]=="REVIEW" for x in rows),"findings":findings}
+            "pass_count":sum(x["status"]=="PASS" for x in rows),"info_count":sum(x["status"]=="INFO" for x in rows),"review_count":sum(x["status"]=="REVIEW" for x in rows),"findings":findings}
 
 def render(result):
     lines=["# Partition-map / recovery-fstab audit — ADVAN Sketsa 3","",
            "Static comparison against the supplied bootloader partition XML. Slot suffixes are accepted only when both _a and _b IDs exist and the fstab line declares slotselect.","",
            f"- Partitions in XML: {result['partition_count']}",f"- Fstab references: {len(result['rows'])}",
-           f"- References accepted: {result['pass_count']}",f"- References needing review: {result['review_count']}",
+           f"- References accepted: {result['pass_count']}",f"- Dynamic logical refs informational: {result['info_count']}",f"- References needing review: {result['review_count']}",
            f"- Dedicated recovery partition: {result['has_recovery_partition']}","","## Findings",""]
     lines.extend(f"- **{level}** — {message}" for level,message in result["findings"])
     lines += ["","## Reference table","","| File | Line | Name | slotselect | Status | Reason |","|---|---:|---|---:|---|---|"]
