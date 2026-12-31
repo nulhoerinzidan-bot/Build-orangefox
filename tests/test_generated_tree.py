@@ -80,15 +80,15 @@ class GeneratedTreeTests(unittest.TestCase):
             helper = stock / "system/bin/create_splloader_dual_slot_byname_path.sh"
             helper.parent.mkdir(parents=True)
             helper.write_text(
-                '#!/system/bin/sh\\n'
-                'spl_a="0:0:0:1/block"\\n'
-                'spl_b="0:0:0:2/block"\\n'
-                'if [ -e /sys/class/block/sda ]; then\\n'
-                '  echo ufs\\n'
-                '  else\\n'
-                '    ln -s /dev/block/mmcblk0boot0 /dev/block/by-name/spl_a\\n'
-                '    ln -s /dev/block/mmcblk0boot1 /dev/block/by-name/spl_b\\n'
-                '  fi\\n'
+                '#!/system/bin/sh\n'
+                'spl_a="0:0:0:1/block"\n'
+                'spl_b="0:0:0:2/block"\n'
+                'if [ -e /sys/class/block/sda ]; then\n'
+                '  echo ufs\n'
+                '  else\n'
+                '    ln -s /dev/block/mmcblk0boot0 /dev/block/by-name/spl_a\n'
+                '    ln -s /dev/block/mmcblk0boot1 /dev/block/by-name/spl_b\n'
+                '  fi\n'
             )
             summary = adapt.apply(tree, root / "backup", root / "patches.md", stock)
             installed = tree / "recovery/root/system/bin/create_splloader_dual_slot_byname_path.sh"
