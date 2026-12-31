@@ -13,6 +13,16 @@ class PartitionAuditTests(unittest.TestCase):
             result=mod.audit(xml,[fstab,twrp])
             self.assertEqual(result["pass_count"],3); self.assertEqual(result["review_count"],1)
             self.assertTrue(any("ghost" in text for _level,text in result["findings"]))
+    def test_super_backed_logical_partition_is_info_not_missing(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=pathlib.Path(d)
+            xml=root/"p.xml"; xml.write_text("<Partitions><Partition id='super'/></Partitions>")
+            fstab=root/"f"; fstab.write_text("/system erofs /dev/block/by-name/system ro,slotselect\n")
+            result=mod.audit(xml,[fstab])
+            self.assertEqual(result["review_count"],0)
+            self.assertEqual(result["info_count"],1)
+            self.assertIn("logical partition",result["findings"][0][1])
+
     def test_unslotted_pair_needs_review(self):
         with tempfile.TemporaryDirectory() as d:
             root=pathlib.Path(d); xml=root/"p.xml"; xml.write_text("<Partitions><Partition id='nv_a'/><Partition id='nv_b'/></Partitions>")
