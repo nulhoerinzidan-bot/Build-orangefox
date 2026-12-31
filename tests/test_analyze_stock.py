@@ -230,6 +230,19 @@ class TestFirmwareReleaseInputs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "objek release"):
             firmware_inputs.release_asset_urls({"action": "published"})
 
+    def test_push_event_uses_latest_release_assets(self):
+        expected = {
+            "boot_url": self.assets[0]["browser_download_url"],
+            "vendor_boot_url": self.assets[1]["browser_download_url"],
+            "dtb_url": "",
+        }
+        with mock.patch.object(firmware_inputs, "latest_release_asset_urls", return_value=expected) as resolver:
+            result = firmware_inputs.prepare_urls(
+                "push", "", {"GITHUB_REPOSITORY": "example/project", "GITHUB_TOKEN": "test-token"}
+            )
+        resolver.assert_called_once()
+        self.assertEqual(result, expected)
+
 
 if __name__ == "__main__":
     unittest.main()
