@@ -86,7 +86,7 @@ def audit(overlay_dir, expected_index, board_compatible, touch_compatible, panel
         nodes = parsed["nodes"]
         touches = [{"path": n["path"], "compatible": n["compatible"]}
                    for n in nodes if touch_compatible in n["compatible"]]
-        panels = [n["path"] for n in nodes if panel_token.lower() in n["name"].lower()]
+        panels = [n["path"] for n in nodes if panel_token.lower() in n["name"].lower() and "__local_fixups__" not in n["path"]]
         entries.append({
             "index": int(match.group(1)) if match else None,
             "file": path.name,
