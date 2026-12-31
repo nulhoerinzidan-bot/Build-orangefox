@@ -1,6 +1,14 @@
 name: OrangeFox stock analysis
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/analyze-stock.yml"
+      - "scripts/analyze_stock.py"
+      - "scripts/prepare_firmware_inputs.py"
+      - "scripts/adapt_generated_tree.py"
+      - "scripts/audit_generated_tree.py"
   release:
     types: [published]
   workflow_dispatch:
@@ -45,6 +53,8 @@ jobs:
           BOOT_URL: ${{ inputs.boot_url }}
           VENDOR_BOOT_URL: ${{ inputs.vendor_boot_url }}
           DTB_URL: ${{ inputs.dtb_url }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/prepare_firmware_inputs.py
 
       - name: Analyze boot, vendor_boot and optional DTB
