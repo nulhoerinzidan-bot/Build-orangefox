@@ -12,6 +12,8 @@ on:
       - "scripts/extract_boot_ramdisk.py"
       - "scripts/extract_vendor_ramdisk.py"
       - "scripts/audit_dtbo_overlays.py"
+      - "scripts/audit_partition_map.py"
+      - "device-data/partition-map.xml"
   release:
     types: [published]
   workflow_dispatch:
@@ -156,6 +158,12 @@ jobs:
             --analysis work/analysis/stock-analysis.json \
             --expected-kernel-version 5.4.210 \
             --report work/device-tree/DEVICE-AUDIT.md
+          python scripts/audit_partition_map.py \
+            --partition-xml device-data/partition-map.xml \
+            --recovery-fstab "$TREE/recovery/root/system/etc/recovery.fstab" \
+            --twrp-fstab "$TREE/recovery/root/system/etc/twrp.fstab" \
+            --report work/device-tree/PARTITION-FSTAB-AUDIT.md \
+            --json work/device-tree/partition-fstab-audit.json
           find "$TREE" -type f -printf '%P\n' | sort > work/device-tree/FILE-MANIFEST.txt
           {
             echo "Generated tree: $TREE"
@@ -174,7 +182,7 @@ jobs:
           Device tree generation completed and required output files were found.
           This is a preliminary TWRP-compatible tree, not a validated OrangeFox tree.
           A narrow UFS review removed eMMC-only boot-LUN paths, reused the stock SPL helper, and disabled its eMMC fallback.
-          Read DEVICE-TREE-PATCHES.md and DEVICE-AUDIT.md; remaining fstab paths still need validation.
+          Read DEVICE-TREE-PATCHES.md, DEVICE-AUDIT.md, and PARTITION-FSTAB-AUDIT.md; remaining fstab entries marked REVIEW are not assumed valid.
           Stock vendor_boot has no RECOVERY fragment; bootloader recovery selection is unproven.
           No OrangeFox build or recovery image is produced by this workflow.
           EOF
