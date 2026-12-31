@@ -123,6 +123,17 @@ def audit_tree(tree, analysis_path=None, expected_kernel=None):
     if fragments and not has_recovery:
         issues.append(("WARN", "Stock vendor_boot tidak memiliki fragment RECOVERY; mekanisme pemilihan ramdisk recovery oleh bootloader belum terbukti."))
 
+    no_recovery = (assignment(board, "TARGET_NO_RECOVERY") or "").lower() == "true"
+    recovery_size = assignment(board, "BOARD_RECOVERYIMAGE_PARTITION_SIZE")
+    if no_recovery and recovery_size:
+        issues.append(("REVIEW", f"TARGET_NO_RECOVERY=true tetapi BOARD_RECOVERYIMAGE_PARTITION_SIZE={recovery_size} masih diisi; pastikan nilai template ini tidak dianggap ukuran partisi recovery fisik pada target vendor_boot."))
+    include_recovery = (assignment(board, "BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT") or "").lower() == "true"
+    move_resources = (assignment(board, "BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT") or "").lower() == "true"
+    if include_recovery and move_resources:
+        issues.append(("PASS", "BoardConfig mengaktifkan penyertaan recovery ramdisk dan pemindahan resource ke vendor_boot (konfigurasi saja; belum membuktikan bootloader memilihnya)."))
+    else:
+        issues.append(("REVIEW", "Konfigurasi BoardConfig belum menunjukkan kedua flag vendor_boot recovery aktif."))
+
     stock_size = stock.get("size")
     configured = assignment(board, "BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE")
     if stock_size and configured:
