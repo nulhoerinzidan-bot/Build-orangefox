@@ -22,6 +22,13 @@ def audit(xml_path, fstab_paths):
             stripped = line.strip()
             if not stripped or stripped.startswith("#"):
                 continue
+            fields = stripped.split()
+            # Android first-stage fstab uses the logical partition name as field 1,
+            # while recovery fstab commonly uses /dev/block/by-name/<name>.
+            if fields and fields[0] in LOGICAL_PARTITIONS:
+                rows.append({"file":str(fstab),"line":lineno,"name":fields[0],"slotselect":"slotselect" in stripped.lower(),"status":"INFO","reason":"dynamic logical partition inside super; not a standalone physical partition ID","line_text":stripped})
+                findings.append(("INFO", f"{fstab}:{lineno}: {fields[0]} — dynamic logical partition inside super."))
+                continue
             match = BY_NAME.search(stripped)
             if match:
                 name = match.group(1)
