@@ -72,10 +72,40 @@ jobs:
             done
           fi
 
-      - name: Upload analysis report and extracted DTB/DTS
+      - name: Install Unisoc device-tree generator dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cpio lz4 git
+
+      - name: Fetch reviewed Unisoc generator at pinned commit
+        run: |
+          git clone https://github.com/OneLast-arch/twrpdtgen-sprd.git /tmp/twrpdtgen-sprd
+          git -C /tmp/twrpdtgen-sprd checkout c06dcda1f5ad85c1f566bb476a079a2a20a141e6
+          python -m pip install --disable-pip-version-check /tmp/twrpdtgen-sprd
+
+      - name: Generate preliminary TWRP device tree from stock vendor_boot
+        run: |
+          mkdir -p work/device-tree
+          python -m twrpdtgen work/stock/vendor_boot.img \
+            --manufacturer ADVAN \
+            --codename sketsa3 \
+            --output work/device-tree/generated
+          test -d work/device-tree/generated
+          find work/device-tree/generated -maxdepth 5 -type f -print | sort
+          cat > work/device-tree/GENERATION-STATUS.txt <<'EOF'
+          Generated from the stock ADVAN Sketsa 3 vendor_boot.img.
+          This is a preliminary TWRP-compatible device tree, not a validated OrangeFox tree.
+          Review BoardConfig, fstab, ramdisk contents, DTB, kernel/module pairing,
+          and vendor_boot recovery integration before attempting any device build.
+          No recovery image is produced by this workflow.
+          EOF
+
+      - name: Upload stock analysis and generated preliminary device tree
         uses: actions/upload-artifact@v4
         with:
           name: advan-sketsa3-stock-analysis
-          path: work/analysis/
+          path: |
+            work/analysis/
+            work/device-tree/
           if-no-files-found: error
           retention-days: 14
