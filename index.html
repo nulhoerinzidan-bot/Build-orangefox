@@ -26,7 +26,7 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:34px}
 <li>Buka halaman <b>New release</b> dan buat tag baru.</li>
 <li>Tambahkan aset dengan nama tepat <code>boot.img</code> dan <code>vendor_boot.img</code>.</li>
 <li>Tambahkan <code>dtb.img</code> hanya bila memiliki dump DTB terpisah. Berkas ini opsional.</li>
-<li>Terbitkan release. Workflow analisis akan berjalan otomatis; hasilnya ada di bagian <b>Actions → Artifacts</b>.</li>
+<li>Terbitkan release. Workflow akan membedah <code>vendor_boot</code>, mengekstrak DTB/ramdisk, lalu membuat kerangka device tree TWRP Unisoc. Hasilnya ada di <b>Actions → Artifacts</b>.</li>
 </ol>
 <a class="btn" href="https://github.com/nulhoerinzidan-bot/Build-orangefox/releases/new">Unggah firmware ke Releases</a>
 <a class="btn secondary" href="https://github.com/nulhoerinzidan-bot/Build-orangefox/actions">Lihat proses Actions</a>
@@ -40,10 +40,10 @@ footer{text-align:center;color:#555;font-size:11px;margin-top:34px}
 </section>
 
 <section class="panel">
-<h2>Status kompilasi OrangeFox</h2>
-<p>Pipeline saat ini memeriksa struktur stock image, mengekstrak DTB dari <code>vendor_boot</code> bila tersedia, dan menyimpan laporan sebagai artifact.</p>
-<p>Kompilasi recovery belum diaktifkan. Device tree Android khusus ADVAN Sketsa 3 dan target image final belum tervalidasi, sehingga situs ini tidak mengklaim menghasilkan recovery yang siap dipakai.</p>
-<p class="note">DTB/DTS bukan pengganti device tree Android. Belum ada konfigurasi build atau image instalasi yang diterbitkan. Tidak ada proses penulisan partisi perangkat.</p>
+<h2>Status generasi device tree</h2>
+<p>Pipeline sudah memiliki tahap ekstraksi DTB dan vendor ramdisk dari <code>vendor_boot v4</code>, lalu menjalankan generator khusus Unisoc untuk membuat kerangka device tree TWRP ADVAN Sketsa 3.</p>
+<p>Artifact berisi hasil device tree, manifest file, laporan BoardConfig, DTB, dan hasil analisis stock image. Kerangka ini masih perlu ditinjau dan disesuaikan untuk OrangeFox.</p>
+<p class="note">Kompilasi recovery OrangeFox belum diaktifkan. Belum ada image recovery yang dihasilkan atau divalidasi. Workflow ini tidak menulis partisi perangkat.</p>
 </section>
 
 <footer>ORANGEFOX BUILDER · ADVAN · GITHUB ACTIONS</footer>
