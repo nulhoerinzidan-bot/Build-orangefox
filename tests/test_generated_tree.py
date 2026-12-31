@@ -30,7 +30,7 @@ class GeneratedTreeTests(unittest.TestCase):
         (tree / "recovery/root/system/etc").mkdir(parents=True)
         (tree / "recovery/root/lib/modules").mkdir(parents=True)
         (tree / "prebuilt").mkdir()
-        (tree / "BoardConfig.mk").write_text("BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 104857600\n")
+        (tree / "BoardConfig.mk").write_text("BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 104857600\nTARGET_NO_RECOVERY := true\nBOARD_RECOVERYIMAGE_PARTITION_SIZE := 104857600\nBOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT := true\nBOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true\n")
         for name in ("AndroidProducts.mk", "device.mk", "twrp_sketsa3.mk"):
             (tree / name).write_text("test\n")
         (tree / "recovery/root/system/etc/twrp.fstab").write_text(
