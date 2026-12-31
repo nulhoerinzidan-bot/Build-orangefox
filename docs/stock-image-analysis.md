@@ -109,7 +109,7 @@ The vendor ramdisk contains:
 
 The first-stage fstab uses logical EROFS partitions for system, system_ext, vendor, odm, product, and vendor_dlkm, plus metadata. The recovery fstab additionally describes data (F2FS with file-based encryption), cache, persist, boot, dtbo, vbmeta and other firmware partitions.
 
-Caution: the OEM recovery fstab contains `/dev/block/mmcblk0boot0` and `mmcblk0boot1` references. The user's earlier GPT output identified UFS storage, so these eMMC paths must not be carried into a new fstab without verification. Some by-name paths are useful references, but actual symlink names and slot selection should be checked on the running tablet.
+Caution: the OEM recovery fstab contains `/dev/block/mmcblk0boot0` and `mmcblk0boot1` references, which do not match the tablet's verified UFS internal storage. The same stock vendor ramdisk also ships `system/bin/create_splloader_dual_slot_byname_path.sh`; inspection shows it resolves `spl_a` and `spl_b` by matching UFS sysfs paths (`0:0:0:1/block` and `0:0:0:2/block`) and creates `/dev/block/by-name` aliases. That helper matches the previously observed live aliases (`spl_a -> /dev/block/sdb`, `spl_b -> /dev/block/sdc`). The generated tree adaptation now copies this stock helper and disables only its eMMC fallback; it does not hard-code `sdb`/`sdc`. Direct `mmcblk0boot*` fstab entries and their `force_ro` writes are excluded. Other by-name paths and slot selection should still be checked on the running tablet.
 
 ## Likely recovery image target
 
@@ -221,3 +221,32 @@ The generated fstab also contains `/dev/block/mmcblk1p1` for external storage; t
 Each new stock-analysis run now creates `DEVICE-TREE-PATCHES.md` (UFS-specific edits and counts), `DEVICE-AUDIT.md` (static DTB, module, module-load, fstab, vendor_boot-size, and ramdisk-fragment findings), and `generator-originals/` (copies of generator files changed by the adaptation).
 
 These reports provide static evidence only. They do not prove that the bootloader selects a recovery ramdisk, that OrangeFox can compile from this tree, or that any output image is bootable. Because stock vendor_boot has no RECOVERY fragment, the target packaging/boot flow remains unresolved. No recovery image is generated or installed by this workflow.
+
+## Additional automated ramdisk inspection (2026-12-31)
+
+The Actions workflow now extracts both compressed ramdisks from the published images.
+
+### boot.img ramdisk
+
+- Header v4; ramdisk begins at byte offset 38,248,448.
+- Compressed size 1,471,615 bytes; magic 02214c18 identifies legacy LZ4.
+- Decompresses to a 2,737,920-byte CPIO newc archive.
+- Contains 12 CPIO entries and two regular files: a statically linked AArch64 Android 13 init executable and system/etc/ramdisk/build.prop.
+- No standalone fstab or init*.rc file is present in this ramdisk.
+
+The binary init contains generic Android init strings mentioning recovery mode and fstab handling. Those strings alone do not demonstrate a device-specific bootloader recovery path.
+
+### vendor_boot PLATFORM ramdisk
+
+- One stock PLATFORM fragment, 22,753,845 bytes compressed with legacy LZ4.
+- Decompresses to 52,409,856 bytes of CPIO newc.
+- Contains 667 entries, including 411 regular files.
+- Includes first_stage_ramdisk/fstab.ums9230_1h10, init.recovery.common.rc, lib/modules/modules.load.recovery, and the stock SPL helper script.
+- The common recovery init file contains the property trigger on property:ro.bootmode=recovery followed by class_start recovery. This is direct evidence that the PLATFORM ramdisk carries recovery-related init logic; it is not proof that the bootloader selects a separate recovery fragment.
+- The first-stage fstab describes logical system partitions and metadata; it is not a complete recovery fstab for all physical partitions.
+
+The stock helper is now copied into the preliminary generated tree. The exact UFS sysfs identity matching is retained, while the eMMC fallback branch is replaced by a fail-closed message. The existing init service remains present when that helper is successfully supplied.
+
+### DTBO analysis input
+
+The analysis workflow accepts an optional asset named dtbo.img. It extracts each Android DT table overlay as a separate FDT/DTS for inspection. This allows the base DTB from vendor_boot to be examined alongside board-specific overlays, including the previously identified ELAN touchscreen overlay, without treating overlays as the base DTB.
