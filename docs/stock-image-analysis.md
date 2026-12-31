@@ -266,3 +266,18 @@ A direct cross-check of the generated recovery fstab found:
 - `/dev/block/mmcblk1p1` for external storage is independently marked for runtime-node verification.
 
 The workflow compares both generated fstab files and the two OEM fstab files from the stock PLATFORM ramdisk against the same XML. It treats super-backed logical names such as `system`, `system_ext`, `product`, and `vendor` as informational rather than missing physical partitions. It generates `PARTITION-FSTAB-AUDIT.md` and `partition-fstab-audit.json`. These five entries are deliberately left unchanged: the XML shows they are unverified, but does not prove what aliases or storage nodes the recovery environment creates. No replacement names or slot policy are guessed.
+
+## Additional stock device evidence archive (2026-12-31)
+
+A user-supplied evidence archive adds the board's Android first-stage fstab, boot command line, property dumps, and 118 vendor kernel modules. The exact `fstab.ums9230_1h10` has been preserved as `device-data/fstab.ums9230_1h10` and is now included in the automated partition-map audit.
+
+Key confirmations from the archive:
+
+- Hardware identity is `ums9230_1h10`, board platform `ums9230`, model `1013`, Android 13 / API 33, and slot suffix `_a`.
+- Boot command line reports UFS, DTBO index 1, and the same board-specific boot device path already recorded for this device.
+- The stock first-stage fstab explicitly declares `system`, `system_ext`, `vendor`, `odm`, `product`, and `vendor_dlkm` as logical partitions with `first_stage_mount` and `slotselect`. These are names inside `super`, not standalone physical partition IDs.
+- Its physical by-name references include `metadata`, `userdata`, `prodnv`, `cache`, `misc`, and `blackbox`. These names can be checked directly against the stock partition XML.
+- The archive contains 118 `.ko` files; every one reports `5.4.210 SMP preempt mod_unload modversions aarch64` as its vermagic. This is a strong kernel-version/architecture consistency signal, but it does not by itself establish that every module is required by recovery.
+- The archive's 118-module subset is not the same thing as the previously extracted 146-module inventory; the counts refer to different supplied collections and should not be merged or described as identical.
+
+The archive also contains a `getprop.txt` with device identifiers. Sensitive serial-number fields are intentionally not copied into the repository documentation.
