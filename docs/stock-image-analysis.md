@@ -262,6 +262,7 @@ A direct cross-check of the generated recovery fstab found:
 - `recovery.fstab`: 27 references accepted by exact-name or valid `_a`/`_b` plus `slotselect` matching; 5 need review.
 - `twrp.fstab`: 28 references accepted; 5 need review.
 - The five review items are `l_cdsp`, `wcnmodem`, `gnssmodem` (not present in the XML) and `l_fixnv1`, `l_fixnv2` (the XML has `_a` and `_b` variants, but generated fstab lines lack `slotselect`).
+- These same five names also occur in the stock PLATFORM ramdisk's `system/etc/recovery.fstab` and `recovery.tmpfsdata.fstab`; they are inherited OEM recovery-fstab entries, not introduced by the device-tree generator. Their presence in the OEM file still does not make them valid partition IDs, because none of the three missing base names appears in the supplied partition XML and the two NV entries have separate slot IDs.
 - `/dev/block/mmcblk1p1` for external storage is independently marked for runtime-node verification.
 
-The workflow now generates `PARTITION-FSTAB-AUDIT.md` and `partition-fstab-audit.json`. These five entries are deliberately left unchanged: the XML shows they are unverified, but does not prove what aliases or storage nodes the recovery environment creates. No replacement names or slot policy are guessed.
+The workflow compares both generated fstab files and the two OEM fstab files from the stock PLATFORM ramdisk against the same XML. It generates `PARTITION-FSTAB-AUDIT.md` and `partition-fstab-audit.json`. These five entries are deliberately left unchanged: the XML shows they are unverified, but does not prove what aliases or storage nodes the recovery environment creates. No replacement names or slot policy are guessed.
