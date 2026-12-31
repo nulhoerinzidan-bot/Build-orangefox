@@ -27,13 +27,13 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Validate Python pipeline and tests
         run: |
-          python -m py_compile scripts/analyze_stock.py scripts/prepare_firmware_inputs.py tests/test_analyze_stock.py
+          python -m py_compile scripts/analyze_stock.py scripts/prepare_firmware_inputs.py scripts/adapt_generated_tree.py scripts/audit_generated_tree.py tests/test_analyze_stock.py tests/test_generated_tree.py
           python -m unittest discover -s tests -v
       - name: Check GitHub-only landing page
         run: |
@@ -48,3 +48,8 @@ jobs:
           grep -q 'python scripts/prepare_firmware_inputs.py' .github/workflows/analyze-stock.yml
           grep -q 'dtb_url:' .github/workflows/analyze-stock.yml
           grep -q 'required: false' .github/workflows/analyze-stock.yml
+          grep -q 'python scripts/adapt_generated_tree.py' .github/workflows/analyze-stock.yml
+          grep -q 'python scripts/audit_generated_tree.py' .github/workflows/analyze-stock.yml
+          grep -q 'actions/checkout@v7' .github/workflows/analyze-stock.yml
+          grep -q 'actions/setup-python@v7' .github/workflows/analyze-stock.yml
+          grep -q 'actions/upload-artifact@v7' .github/workflows/analyze-stock.yml
